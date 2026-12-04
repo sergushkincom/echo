@@ -1,0 +1,137 @@
+@import "tailwindcss";
+
+/*
+ * Symphony — design tokens ("Score").
+ * Paper and ink, like a printed score. Two track colours that stay apart for colour-blind users:
+ * reference = blue (--track-a), query = orange (--track-b). Match states are named, never only coloured:
+ * every state colour comes with a label and an icon.
+ * Layers: primitives are the hex values here; semantic tokens below are the only thing components use.
+ * Spacing is Tailwind's 4px grid. Every text/background pair holds WCAG AA in both themes.
+ */
+:root {
+  --background: #f6f4ef;
+  --surface: #fffdf9;
+  --foreground: #17150f;
+  --muted: #eeebe3;
+  --muted-foreground: #5f5a4e;
+  --border: #e2ddd1;
+  --border-strong: #c9c2b2;
+  --ring: #2f55d4;
+
+  --track-a: #2f55d4;
+  --track-a-soft: #e5ebfb;
+  --track-b: #c2410c;
+  --track-b-soft: #fbe9df;
+
+  --state-strong: #b42318;
+  --state-strong-soft: #fdecea;
+  --state-review: #8a5a00;
+  --state-review-soft: #fbf1d9;
+  --state-low: #3d6b4f;
+  --state-low-soft: #e5f0e8;
+
+  --primary: #17150f;
+  --primary-foreground: #fffdf9;
+
+  --radius: 10px;
+  --shadow-card: 0 1px 2px rgb(23 21 15 / 0.04), 0 1px 3px rgb(23 21 15 / 0.05);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #12110e;
+    --surface: #1a1915;
+    --foreground: #f1eee6;
+    --muted: #24221c;
+    --muted-foreground: #a9a393;
+    --border: #2e2b24;
+    --border-strong: #423e33;
+    --ring: #8aa4ff;
+
+    --track-a: #8aa4ff;
+    --track-a-soft: #1d2440;
+    --track-b: #ff9a5c;
+    --track-b-soft: #3a2316;
+
+    --state-strong: #ff8a7a;
+    --state-strong-soft: #3a1a16;
+    --state-review: #f2c35b;
+    --state-review-soft: #342810;
+    --state-low: #86c79c;
+    --state-low-soft: #16291d;
+
+    --primary: #f1eee6;
+    --primary-foreground: #12110e;
+    --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3);
+  }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-ring: var(--ring);
+  --color-track-a: var(--track-a);
+  --color-track-a-soft: var(--track-a-soft);
+  --color-track-b: var(--track-b);
+  --color-track-b-soft: var(--track-b-soft);
+  --color-strong: var(--state-strong);
+  --color-strong-soft: var(--state-strong-soft);
+  --color-review: var(--state-review);
+  --color-review-soft: var(--state-review-soft);
+  --color-low: var(--state-low);
+  --color-low-soft: var(--state-low-soft);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --radius-card: var(--radius);
+  --shadow-card: var(--shadow-card);
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-serif: var(--font-instrument-serif), ui-serif, Georgia, serif;
+}
+
+html {
+  background: var(--background);
+  color: var(--foreground);
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  font-family: var(--font-sans);
+  font-feature-settings: "ss01", "tnum";
+}
+
+:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.animate-rise {
+  animation: rise 0.35s var(--ease-out) both;
+}
