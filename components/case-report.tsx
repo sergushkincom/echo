@@ -2,15 +2,21 @@
 
 import clsx from "clsx";
 import Link from "next/link";
-import { ArrowLeft, Sparkles } from "lucide-react";
 import { useState } from "react";
 import { DecisionBar } from "@/components/decision-bar";
+import { Folio } from "@/components/folio";
 import { SegmentDetail } from "@/components/segment-detail";
-import { StateBadge, STATE_FILL } from "@/components/state-badge";
+import { StateBadge } from "@/components/state-badge";
 import { WaveformCompare } from "@/components/waveform-compare";
-import { formatDate, formatRange, formatTime } from "@/lib/format";
-import { STATE_HINT } from "@/lib/states";
-import type { Case, Track } from "@/lib/types";
+import { formatClock, formatDate, formatSpan } from "@/lib/format";
+import { STATE_HINT, STATUS_LABEL } from "@/lib/states";
+import type { Case, MatchState, Track } from "@/lib/types";
+
+const STATE_WORD: Record<MatchState, string> = {
+  strong: "text-mark",
+  review: "text-foreground",
+  low: "text-muted",
+};
 
 export function CaseReport({ data }: { data: Case }) {
   const [selectedId, setSelectedId] = useState(data.segments[0].id);
@@ -18,101 +24,148 @@ export function CaseReport({ data }: { data: Case }) {
   const segment = data.segments[index];
   const matchedSec = data.segments.reduce((sum, item) => sum + (item.b[1] - item.b[0]), 0);
   const coverage = Math.round((matchedSec / data.query.durationSec) * 100);
+  const strong = data.segments.filter((item) => item.state === "strong").length;
 
   return (
-    <div className="space-y-6">
-      <Link href="/" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
-        <ArrowLeft aria-hidden className="size-4" /> All cases
-      </Link>
+    <div>
+      <div className="shell py-8 sm:py-10">
+        <Link href="/" className="text-sm text-muted underline-offset-4 hover:text-foreground hover:underline">
+          All cases
+        </Link>
 
-      <header className="grid gap-6 lg:grid-cols-[1.5fr_1fr]">
-        <div>
-          <p className="mb-2 font-mono text-xs uppercase tracking-wider text-muted-foreground">
-            {data.title} · opened {formatDate(data.createdAt)} · {data.requester}
-          </p>
-          <div className="mb-3 flex items-center gap-2">
-            <StateBadge state={data.verdict.state} size="md" />
-            <span className="text-xs text-muted-foreground">{STATE_HINT[data.verdict.state]}</span>
+        <div className="mt-8 lg:grid lg:grid-cols-[minmax(0,1fr)_17.5rem] lg:items-start lg:gap-x-12">
+          <div className="min-w-0">
+            <Folio n="01" titleAs="h1" title={data.verdict.headline}>
+              <div className="mt-5 flex flex-wrap items-baseline gap-x-4 gap-y-2">
+                <StateBadge state={data.verdict.state} size="md" />
+                <p className="max-w-[48ch] text-sm leading-relaxed text-muted">{STATE_HINT[data.verdict.state]}</p>
+              </div>
+              <p className="mt-4 max-w-[62ch] leading-relaxed">{data.verdict.reason}</p>
+            </Folio>
+
+            <div className="mt-14 border-t border-line pt-10">
+              <Folio n="02" title="Waveforms" titleId="waveforms">
+                <div className="mt-6">
+                  <WaveformCompare
+                    reference={data.reference}
+                    query={data.query}
+                    segments={data.segments}
+                    selectedId={selectedId}
+                    onSelect={setSelectedId}
+                  />
+                </div>
+              </Folio>
+            </div>
+
+            <div className="mt-14 border-t border-line pt-10">
+              <Folio n="03" title={segment.label} titleId="segment-title">
+                <nav aria-label="Matched segments" className="mt-6">
+                  <div
+                    className="hidden border-b border-line pb-2 font-mono text-[12px] text-muted md:grid md:grid-cols-[1.75rem_minmax(0,1fr)_7.75rem_7.75rem_9.5rem] md:gap-x-3"
+                    aria-hidden
+                  >
+                    <span />
+                    <span>Passage</span>
+                    <span>Reference</span>
+                    <span>Query</span>
+                    <span className="text-right">State</span>
+                  </div>
+                  <ul className="border-line md:border-b-0">
+                    {data.segments.map((item, i) => {
+                      const selected = item.id === selectedId;
+                      return (
+                        <li key={item.id} className="border-b border-line">
+                          <button
+                            type="button"
+                            onClick={() => setSelectedId(item.id)}
+                            aria-current={selected ? "true" : undefined}
+                            className={clsx(
+                              "grid w-full grid-cols-[1.75rem_minmax(0,1fr)] gap-x-3 py-3 text-left transition-colors duration-150 ease-out hover:bg-hover md:grid-cols-[1.75rem_minmax(0,1fr)_7.75rem_7.75rem_9.5rem]",
+                              selected && "bg-hover shadow-[inset_2px_0_0_var(--mark)]",
+                            )}
+                          >
+                            <span className={clsx("font-mono text-[13px] tabular-nums", selected ? "text-mark" : "text-muted")}>
+                              {String(i + 1).padStart(2, "0")}
+                            </span>
+                            <span className="min-w-0">
+                              <span className="block text-sm">{item.label}</span>
+                              <span className="mt-1 flex gap-3 font-mono text-[13px] tabular-nums text-muted md:hidden">
+                                <span>{formatSpan(item.a)}</span>
+                                <span>{formatSpan(item.b)}</span>
+                              </span>
+                              <span className={clsx("mt-1 block text-sm md:hidden", STATE_WORD[item.state])}>
+                                {item.state === "strong" ? "Strong match" : item.state === "review" ? "Needs expert review" : "Low concern"}
+                              </span>
+                            </span>
+                            <span className="hidden font-mono text-[13px] tabular-nums text-muted md:block">{formatSpan(item.a)}</span>
+                            <span className="hidden font-mono text-[13px] tabular-nums text-muted md:block">{formatSpan(item.b)}</span>
+                            <span className={clsx("hidden text-right text-sm md:block", STATE_WORD[item.state])}>
+                              {item.state === "strong" ? "Strong match" : item.state === "review" ? "Needs expert review" : "Low concern"}
+                            </span>
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </nav>
+
+                <SegmentDetail segment={segment} index={index} count={data.segments.length} bpm={data.reference.bpm} />
+              </Folio>
+            </div>
           </div>
-          <h1 className="text-3xl font-semibold leading-[1.1] tracking-tight sm:text-[42px]">{data.verdict.headline}</h1>
-          <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-muted-foreground">{data.verdict.reason}</p>
+
+          <aside className="mt-12 border-t border-line pt-8 lg:sticky lg:top-[4.5rem] lg:mt-0 lg:max-h-[calc(100dvh-8rem)] lg:overflow-y-auto lg:border-t-0 lg:pt-1">
+            <p className="type-section">{data.title}</p>
+            <dl className="mt-5 border-t border-line text-sm">
+              <Fact label="Opened" value={formatDate(data.createdAt)} />
+              <Fact label="Updated" value={formatDate(data.updatedAt)} />
+              <Fact label="Requester" value={data.requester} />
+              <Fact label="Status" value={STATUS_LABEL[data.status]} />
+            </dl>
+
+            <div className="mt-8 space-y-6">
+              <TrackBlock track={data.reference} side="a" />
+              <TrackBlock track={data.query} side="b" />
+            </div>
+
+            <dl className="mt-8 border-t border-line text-sm">
+              <Fact label="Segments" value={String(data.segments.length)} />
+              <Fact label="Query matched" value={`${coverage}%`} />
+              <Fact label="Strong" value={String(strong)} mark={strong > 0} />
+            </dl>
+          </aside>
         </div>
-        <div className="grid content-start gap-3 sm:grid-cols-2 lg:grid-cols-1">
-          <TrackCard track={data.reference} side="a" />
-          <TrackCard track={data.query} side="b" />
-          <dl className="glass-well grid grid-cols-3 gap-3 rounded-card p-3 text-center sm:col-span-2 lg:col-span-1">
-            <Stat label="segments" value={String(data.segments.length)} />
-            <Stat label="of query matched" value={`${coverage}%`} />
-            <Stat label="strong" value={String(data.segments.filter((item) => item.state === "strong").length)} />
-          </dl>
-        </div>
-      </header>
-
-      <WaveformCompare
-        reference={data.reference}
-        query={data.query}
-        segments={data.segments}
-        selectedId={selectedId}
-        onSelect={setSelectedId}
-      />
-
-      <nav aria-label="Matched segments" className="-mx-1 overflow-x-auto px-1">
-        <ul className="flex gap-2" role="list">
-          {data.segments.map((item, i) => (
-            <li key={item.id}>
-              <button
-                type="button"
-                onClick={() => setSelectedId(item.id)}
-                aria-current={item.id === selectedId ? "true" : undefined}
-                className={clsx(
-                  "flex min-w-48 flex-col items-start gap-1 rounded-control px-3 py-2 text-left transition-colors",
-                  item.id === selectedId ? "glass-chosen" : "hover:bg-hover",
-                )}
-              >
-                <span className="flex items-center gap-2 text-sm font-medium">
-                  <span aria-hidden className="size-2 rounded-full" style={{ background: STATE_FILL[item.state] }} />
-                  {i + 1}. {item.label}
-                </span>
-                <span className="font-mono text-[11px] text-muted-foreground">
-                  {formatRange(item.a)} ↔ {formatRange(item.b)}
-                </span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      </nav>
-
-      <SegmentDetail key={segment.id} segment={segment} index={index} bpm={data.reference.bpm} />
+      </div>
 
       <DecisionBar initial={data.status} />
     </div>
   );
 }
 
-function TrackCard({ track, side }: { track: Track; side: "a" | "b" }) {
+function Fact({ label, value, mark = false }: { label: string; value: string; mark?: boolean }) {
   return (
-    <div className={clsx("rounded-card border p-3", side === "a" ? "border-track-a/30 bg-track-a-soft" : "border-track-b/30 bg-track-b-soft")}>
-      <p className={clsx("mb-1 font-mono text-[11px] uppercase tracking-wider", side === "a" ? "text-track-a" : "text-track-b")}>
-        {side === "a" ? "Reference" : "Query"} · {track.source}
-      </p>
-      <p className="font-medium">{track.title}</p>
-      <p className="text-sm text-muted-foreground">
-        {track.artist}, {track.year} · {track.key} · {track.bpm} BPM · {formatTime(track.durationSec)}
-      </p>
-      {track.signal && (
-        <p className="mt-2 inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-          <Sparkles aria-hidden className="size-3.5" /> {track.signal}
-        </p>
-      )}
+    <div className="flex items-baseline justify-between gap-4 border-b border-line py-2">
+      <dt className="text-muted">{label}</dt>
+      <dd className={clsx("text-right font-mono text-[13px] tabular-nums", mark ? "text-mark" : "text-foreground")}>{value}</dd>
     </div>
   );
 }
 
-function Stat({ label, value }: { label: string; value: string }) {
+function TrackBlock({ track, side }: { track: Track; side: "a" | "b" }) {
   return (
-    <div>
-      <dd className="font-mono text-xl">{value}</dd>
-      <dt className="text-[11px] text-muted-foreground">{label}</dt>
+    <div className={clsx("border-l pl-3", side === "a" ? "border-foreground" : "border-dashed border-line-strong")}>
+      <p className="font-mono text-[12px] text-muted">{side === "a" ? "Reference" : "Query"}</p>
+      <p className="mt-1 text-[15px]">{track.title}</p>
+      <p className="text-sm text-muted">
+        {track.artist}, {track.year}
+      </p>
+      <p className="mt-2 flex flex-wrap gap-x-3 font-mono text-[13px] tabular-nums text-muted">
+        <span>{track.key}</span>
+        <span>{track.bpm} BPM</span>
+        <span>{formatClock(track.durationSec)}</span>
+      </p>
+      <p className="mt-1 text-[13px] text-muted">{track.source}</p>
+      {track.signal ? <p className="mt-3 border-t border-line pt-3 text-sm leading-relaxed text-muted">{track.signal}</p> : null}
     </div>
   );
 }

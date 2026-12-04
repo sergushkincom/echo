@@ -3,33 +3,21 @@ import clsx from "clsx";
 import { STATE_LABEL } from "@/lib/states";
 import type { MatchState } from "@/lib/types";
 
-const STYLE: Record<MatchState, string> = {
-  strong: "bg-strong-soft text-strong",
-  review: "bg-review-soft text-review",
-  low: "bg-low-soft text-low",
+const TONE: Record<MatchState, string> = {
+  strong: "text-mark",
+  review: "text-foreground",
+  low: "text-muted",
 };
 
 const ICON = { strong: AlertTriangle, review: Ear, low: CircleCheck } as const;
 
-/** A match state is always icon + word + colour, so it never depends on colour alone. */
+/** A match state is always an icon and a word. Amber is only the strong match. */
 export function StateBadge({ state, size = "sm" }: { state: MatchState; size?: "sm" | "md" }) {
   const Icon = ICON[state];
   return (
-    <span
-      className={clsx(
-        "inline-flex shrink-0 items-center gap-1.5 rounded-full font-medium",
-        size === "sm" ? "px-2 py-0.5 text-xs" : "px-3 py-1 text-sm",
-        STYLE[state],
-      )}
-    >
-      <Icon aria-hidden className={size === "sm" ? "size-3.5" : "size-4"} />
+    <span className={clsx("inline-flex shrink-0 items-center gap-1.5", size === "md" ? "text-base" : "text-sm", TONE[state])}>
+      <Icon aria-hidden className={size === "md" ? "size-4" : "size-3.5"} strokeWidth={1.5} />
       {STATE_LABEL[state]}
     </span>
   );
 }
-
-export const STATE_FILL: Record<MatchState, string> = {
-  strong: "var(--state-strong)",
-  review: "var(--state-review)",
-  low: "var(--state-low)",
-};

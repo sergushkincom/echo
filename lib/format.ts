@@ -3,8 +3,18 @@ export function formatTime(sec: number): string {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 }
 
+/** Zero-padded clock so timecodes line up in a column. */
+export function formatClock(sec: number): string {
+  const s = Math.max(0, Math.round(sec));
+  return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+}
+
 export function formatRange([start, end]: [number, number]): string {
   return `${formatTime(start)}–${formatTime(end)}`;
+}
+
+export function formatSpan([start, end]: [number, number]): string {
+  return `${formatClock(start)}–${formatClock(end)}`;
 }
 
 export function formatDate(iso: string): string {
