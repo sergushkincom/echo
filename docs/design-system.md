@@ -17,20 +17,20 @@ Adapted from `src/solid-glass.css` (MIT, © 2026 DeepLethe), credited in the REA
 | **Mark.** A chart bar is a pane standing on its edge | Meter fill carries the mark rim |
 | **Motion means running.** Nothing moves to decorate; a slow glint across the label of what is running | Removed the entrance animation; `.glint` on the running analysis step only |
 | **Without transparency** | `prefers-reduced-transparency` drops the blur and makes panes opaque; edges stay |
-| Palette | Neutral grey page (`oklch(0.925 0.007 265)` light, `oklch(0.16 0 0)` dark), faint light under the glass in light mode only, Geist + Geist Mono |
+| Palette | Neutral grey page (`oklch(0.925 0.007 265)` light, `oklch(0.185 0.008 250)` graphite in Studio night), faint light under the glass in light mode only, Geist + Geist Mono |
 
 ## What Echo adds
 
 **Colour means evidence.** Solid Glass draws charts in greys. Echo keeps everything grey except:
 
-| Token | Light | Dark | Meaning |
+| Token | Light | Studio night | Meaning |
 |---|---|---|---|
-| `track-a` | `oklch(0.5 0.17 255)` | `oklch(0.72 0.14 252)` | Reference (blue), built on Solid Glass's `link`/`status-done` hue |
-| `track-b` | `oklch(0.58 0.17 45)` | `oklch(0.76 0.15 55)` | Query (orange), built on `status-interrupted`; blue/orange stays apart for common colour-blindness |
-| `state-strong` | red | red | Strong match (from `destructive`) |
-| `state-review` | amber | amber | Needs expert review (from `status-interrupted`) |
-| `state-low` | green | green | Low concern (from `success`) |
-| `track-idle` | grey 22% | white 16% | Waveform outside any match |
+| `track-a` | `oklch(0.5 0.17 255)` | `oklch(0.79 0.13 230)` cyan | Reference (blue), built on Solid Glass's `link`/`status-done` hue |
+| `track-b` | `oklch(0.58 0.17 45)` | `oklch(0.74 0.16 40)` coral | Query (orange), built on `status-interrupted`; blue/orange stays apart for common colour-blindness |
+| `state-strong` | red | crimson, hue 8 | Strong match (from `destructive`) |
+| `state-review` | amber | gold | Needs expert review (from `status-interrupted`) |
+| `state-low` | green | mint | Low concern (from `success`) |
+| `track-idle` | grey 22% | graphite 17% | Waveform outside any match |
 
 A state is always icon + word + colour, never colour alone.
 
@@ -48,4 +48,4 @@ A state is always icon + word + colour, never colour alone.
 Geist for everything, semibold and tight for headings; Geist Mono for timecodes, counts and labels (the machine facts). The serif of v0.1 was dropped: hardware does not use a book face.
 
 ## Themes
-Light is "the same panes in daylight"; dark is the material as designed. Dark follows `prefers-color-scheme`. Every text/background pair is chosen for WCAG AA.
+Light is "the same panes in daylight". Dark is **Studio night**: the same panes on graphite with a faint cool tint (hue 250), like a mixing console's anodised panel, and evidence lit like channel LEDs — cyan reference, coral query. The match states are moved away from the coral (strong = crimson, review = gold, low = mint), so a red ribbon never reads as "query". Dark follows `prefers-color-scheme`. Every text/background pair is chosen for WCAG AA.

@@ -83,65 +83,70 @@
   --state-low-soft: oklch(0.58 0.15 152 / 14%);
 }
 
+/* Studio night: Echo's dark theme. The Solid Glass panes at night on graphite (a faint cool
+   tint, like a console's anodised panel), with evidence lit like channel LEDs: cyan for the
+   reference, coral for the query. Match states move off the coral so a red ribbon never reads
+   as "query": strong = crimson, review = gold, low = mint. */
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
-    --background: oklch(0.16 0 0);
-    --foreground: oklch(0.985 0 0);
-    --muted-foreground: oklch(0.72 0 0);
+    --background: oklch(0.185 0.008 250);
+    --foreground: oklch(0.975 0.004 250);
+    --muted-foreground: oklch(0.74 0.012 250);
 
-    --panel: oklch(1 0 0 / 4.5%);
-    --card: oklch(0.31 0 0 / 46%);
-    --popover: oklch(0.22 0 0 / 94%);
+    --panel: oklch(0.3 0.01 250 / 38%);
+    --card: oklch(0.29 0.011 250 / 52%);
+    --popover: oklch(0.235 0.01 250 / 95%);
     --muted: oklch(1 0 0 / 7%);
-    --border: oklch(1 0 0 / 11%);
-    --border-strong: oklch(1 0 0 / 18%);
-    --ring: oklch(1 0 0 / 45%);
+    --border: oklch(1 0 0 / 10%);
+    --border-strong: oklch(1 0 0 / 17%);
+    --ring: oklch(0.79 0.13 230 / 70%);
 
-    --glass-rim: oklch(1 0 0 / 16%);
+    --glass-rim: oklch(1 0 0 / 15%);
     --glass-inner: oklch(1 0 0 / 4%);
-    --glass-edge: oklch(1 0 0 / 6%);
-    --popover-edge: var(--glass-edge);
+    --glass-edge: oklch(1 0 0 / 7%);
+    --popover-edge: oklch(1 0 0 / 9%);
     --popover-under: oklch(0 0 0 / 0%);
-    --glass-shade: oklch(0 0 0 / 60%);
-    --glass-contact: oklch(0 0 0 / 10%);
-    --glass-lift: oklch(0 0 0 / 22%);
-    --glass-control: oklch(1 0 0 / 7%);
-    --glass-state: oklch(1 0 0 / 7%);
-    --glass-state-rim: oklch(1 0 0 / 11%);
-    --glass-state-edge: oklch(1 0 0 / 9%);
+    --glass-shade: oklch(0.08 0.01 250 / 70%);
+    --glass-contact: oklch(0 0 0 / 14%);
+    --glass-lift: oklch(0 0 0 / 26%);
+    --glass-control: oklch(1 0 0 / 6%);
+    --glass-state: oklch(1 0 0 / 8%);
+    --glass-state-rim: oklch(1 0 0 / 13%);
+    --glass-state-edge: oklch(1 0 0 / 10%);
     --hover: oklch(1 0 0 / 8%);
-    --primary: oklch(0.94 0 0);
-    --primary-foreground: oklch(0.18 0 0);
-    --primary-solid: 86%;
+    --primary: oklch(0.95 0.004 250);
+    --primary-foreground: oklch(0.2 0.008 250);
+    --primary-solid: 88%;
     --primary-rim: oklch(1 0 0);
     --primary-under: oklch(0 0 0 / 22%);
     --primary-inner: oklch(0 0 0 / 7%);
-    --field: oklch(1 0 0 / 6%);
-    --field-rim: oklch(1 0 0 / 15%);
+    --field: oklch(1 0 0 / 5%);
+    --field-rim: oklch(1 0 0 / 13%);
     --field-edge: oklch(1 0 0 / 8%);
-    --well: oklch(0 0 0 / 22%);
-    --well-shade: oklch(0 0 0 / 38%);
-    --well-rim: oklch(1 0 0 / 9%);
-    --mark-rim: oklch(1 0 0 / 55%);
+    --well: oklch(0.12 0.008 250 / 55%);
+    --well-shade: oklch(0 0 0 / 45%);
+    --well-rim: oklch(1 0 0 / 8%);
+    --mark-rim: oklch(1 0 0 / 50%);
     --glass-blur: blur(26px);
 
     --light-1: transparent;
     --light-2: transparent;
     --light-3: transparent;
 
-    --track-a: oklch(0.72 0.14 252);
-    --track-a-soft: oklch(0.72 0.14 252 / 16%);
-    --track-b: oklch(0.76 0.15 55);
-    --track-b-soft: oklch(0.76 0.15 55 / 16%);
-    --track-idle: oklch(1 0 0 / 16%);
+    /* Channel LEDs. */
+    --track-a: oklch(0.79 0.13 230);
+    --track-a-soft: oklch(0.79 0.13 230 / 14%);
+    --track-b: oklch(0.74 0.16 40);
+    --track-b-soft: oklch(0.74 0.16 40 / 15%);
+    --track-idle: oklch(0.8 0.01 250 / 17%);
 
-    --state-strong: oklch(0.72 0.17 22);
-    --state-strong-soft: oklch(0.704 0.191 22 / 16%);
-    --state-review: oklch(0.8 0.14 70);
-    --state-review-soft: oklch(0.77 0.15 62 / 16%);
-    --state-low: oklch(0.76 0.15 152);
-    --state-low-soft: oklch(0.74 0.16 152 / 15%);
+    --state-strong: oklch(0.72 0.19 8);
+    --state-strong-soft: oklch(0.72 0.19 8 / 16%);
+    --state-review: oklch(0.85 0.14 90);
+    --state-review-soft: oklch(0.85 0.14 90 / 14%);
+    --state-low: oklch(0.82 0.12 165);
+    --state-low-soft: oklch(0.82 0.12 165 / 13%);
   }
 }
 

@@ -64,6 +64,7 @@ npm run lint
 
 - **v0.1 — Design freeze.** Core flow on mock data: cases, new comparison, report, decision.
 - **v0.2 — Echo (this release).** Renamed from Symphony; restyled in the Solid Glass material, light and dark.
+- **v0.2.1 — Studio night.** Dark theme retuned: graphite panes, cyan reference, coral query, match states kept apart from the query colour.
 - **v0.3 — Real input.** Decode an uploaded file in the browser (Web Audio), draw its real waveform; import a MIDI or MusicXML excerpt as a transcription.
 - **v0.4 — First engine.** Server route that aligns two melodies (interval and rhythm sequences, transposition-invariant) and returns segments in the same shape as `lib/types.ts`.
 - **v0.5 — Evidence pack.** Export a case as PDF: verdict, segments, notation, prior art, decision log.
