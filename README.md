@@ -2,6 +2,8 @@
 
 **Is it the same song? Show the notes, then decide.**
 
+**Live demo:** https://symphony-blush-one.vercel.app
+
 Symphony is a concept prototype for music similarity cases: compare a registered work with a new track and get a report that shows *where* they match, *how* (melody, rhythm, harmony, lyrics, sound), *how common* the matched material is, and *what a person should do next*. The engine suggests; a human decides.
 
 ![Similarity report](docs/screenshots/report.png)
