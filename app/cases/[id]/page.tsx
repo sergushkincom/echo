@@ -10,7 +10,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
   const data = getCase(id);
-  return { title: data ? `${data.reference.title} ↔ ${data.query.title} · Symphony` : "Case not found · Symphony" };
+  return { title: data ? `${data.reference.title} ↔ ${data.query.title} · Echo` : "Case not found · Echo" };
 }
 
 export default async function CasePage({ params }: { params: Promise<{ id: string }> }) {

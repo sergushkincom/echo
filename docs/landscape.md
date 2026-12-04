@@ -4,7 +4,7 @@ Researched 4 Dec 2026. Vendor accuracy numbers are the vendors' own claims. "(no
 
 ## Key distinction (why the categories matter)
 - **Fingerprinting** matches the *same recording*. **Cover/melody matching** matches the *same composition* in a different recording. **Plagiarism** is *partial* similarity between *different* compositions (a 4-bar hook, a chord loop) — a different problem ([arXiv 2601.21260](https://arxiv.org/html/2601.21260)). **AI detection** asks "was this generated?" — not "what was copied?".
-- **Takeaway:** nobody commercial ships a public, explainable *two-track plagiarism report*. That is the gap Symphony can design for.
+- **Takeaway:** nobody commercial ships a public, explainable *two-track plagiarism report*. That is the gap Echo can design for.
 
 ## (a) Audio fingerprinting / content ID
 | Product | What it does | Who buys | Pricing | UI notes | Link |
@@ -51,7 +51,7 @@ Researched 4 Dec 2026. Vendor accuracy numbers are the vendors' own claims. "(no
 | **Descript / Riverside** | Multi-track waveform timeline, shared playhead, transcript linked to audio | [Descript](https://mobbin.com/screens/bb36265f-c007-44b7-b9d9-6ae8f3b8dda7), [Riverside](https://mobbin.com/screens/0bf176f9-cd47-444a-9ea3-6fb29c04f769) |
 
 ## Patterns to borrow
-| # | Pattern | Best seen in | Why it works | Fit for Symphony | Standard / Differentiator |
+| # | Pattern | Best seen in | Why it works | Fit for Echo | Standard / Differentiator |
 |---|---|---|---|---|---|
 | 1 | **Stacked dual waveform with linked segment pairs** (A on top, B below, connectors between matching regions) | Descript (stacking) + arXiv segment pairs | Shows *where* in both tracks at once | Core view | Differentiator |
 | 2 | **Summary verdict bar** (overall similarity + breakdown by melody / harmony / rhythm / lyrics / timbre) | Grammarly authorship | Answer first, detail second | Report header | Differentiator |

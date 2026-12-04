@@ -10,23 +10,23 @@ export default function CasesPage() {
   const closed = CASES.filter((item) => item.status !== "open");
 
   return (
-    <div className="animate-rise">
+    <div>
       <section className="mb-10 grid gap-6 md:grid-cols-[1.4fr_1fr] md:items-end">
         <div>
           <p className="mb-3 font-mono text-xs uppercase tracking-wider text-muted-foreground">Similarity cases</p>
-          <h1 className="font-serif text-4xl leading-[1.05] sm:text-5xl">
+          <h1 className="text-3xl font-semibold leading-[1.1] tracking-tight sm:text-[42px]">
             Is it the same song? <br className="hidden sm:block" />
             <span className="text-muted-foreground">Show the notes, then decide.</span>
           </h1>
         </div>
         <div className="flex flex-col gap-3 md:items-end">
           <p className="max-w-sm text-sm text-muted-foreground md:text-right">
-            Symphony compares a work from the catalogue with a new track, finds the matching passages and explains each one. It
+            Echo compares a work from the catalogue with a new track, finds the matching passages and explains each one. It
             never decides on its own: a person escalates, closes or dismisses the case.
           </p>
           <Link
             href="/new"
-            className="inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90"
+            className="inline-flex items-center gap-2 glass-primary rounded-control px-4 py-2 text-sm font-medium"
           >
             <Plus aria-hidden className="size-4" /> New comparison
           </Link>
@@ -46,20 +46,20 @@ function CaseList({ title, count, items }: { title: string; count: number; items
       <h2 id={`list-${title}`} className="mb-3 flex items-baseline gap-2 text-sm font-medium">
         {title} <span className="font-mono text-xs text-muted-foreground">{count}</span>
       </h2>
-      <ul className="divide-y divide-border overflow-hidden rounded-card border border-border bg-surface shadow-card">
+      <ul className="glass-card divide-y divide-border overflow-hidden">
         {items.map((item) => {
           const strong = item.segments.filter((segment) => segment.state === "strong").length;
           return (
             <li key={item.id}>
               <Link
                 href={`/cases/${item.id}`}
-                className="group grid gap-3 px-4 py-4 hover:bg-muted/60 sm:grid-cols-[1fr_auto] sm:items-center sm:px-5"
+                className="group grid gap-3 px-4 py-4 hover:bg-hover sm:grid-cols-[1fr_auto] sm:items-center sm:px-5"
               >
                 <div className="min-w-0">
                   <div className="mb-1.5 flex flex-wrap items-center gap-2">
                     <StateBadge state={item.verdict.state} />
                     {item.query.signal && (
-                      <span className="inline-flex items-center gap-1 rounded-full border border-border px-2 py-0.5 text-xs text-muted-foreground">
+                      <span className="inline-flex items-center gap-1 glass-control rounded-full px-2 py-0.5 text-xs text-muted-foreground">
                         <Sparkles aria-hidden className="size-3" /> Provenance signal
                       </span>
                     )}

@@ -41,16 +41,16 @@ export default function NewComparisonPage() {
   const resultCase = CASES.find((item) => item.reference.id === referenceId) ?? CASES[0];
 
   return (
-    <div className="animate-rise">
+    <div>
       <p className="mb-3 font-mono text-xs uppercase tracking-wider text-muted-foreground">New comparison</p>
-      <h1 className="mb-2 font-serif text-4xl sm:text-5xl">Compare two tracks</h1>
+      <h1 className="mb-2 text-3xl font-semibold tracking-tight sm:text-[42px]">Compare two tracks</h1>
       <p className="mb-8 max-w-xl text-sm text-muted-foreground">
         Pick the registered work, add the track you want to check. In this demo the analysis is simulated: nothing is uploaded,
         and you get the sample report for the work you picked.
       </p>
 
       <div className="grid gap-4 md:grid-cols-2">
-        <section aria-labelledby="ref-title" className="rounded-card border border-border bg-surface p-4 shadow-card sm:p-5">
+        <section aria-labelledby="ref-title" className="glass-card p-4 sm:p-5">
           <h2 id="ref-title" className="mb-1 flex items-center gap-2 font-medium">
             <span aria-hidden className="size-2 rounded-full bg-track-a" /> 1. Reference work
           </h2>
@@ -63,7 +63,7 @@ export default function NewComparisonPage() {
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Title or artist"
-              className="w-full rounded-md border border-border bg-background py-2 pl-9 pr-3 text-sm"
+              className="glass-field w-full py-2 pl-9 pr-3 text-sm"
             />
           </label>
           <ul className="mt-3 space-y-1" role="listbox" aria-label="Catalogue results">
@@ -76,7 +76,7 @@ export default function NewComparisonPage() {
                   onClick={() => setReferenceId(track.id)}
                   className={clsx(
                     "flex w-full items-center gap-3 rounded-md border px-3 py-2 text-left text-sm",
-                    referenceId === track.id ? "border-track-a bg-track-a-soft" : "border-transparent hover:bg-muted",
+                    referenceId === track.id ? "glass-chosen border-transparent" : "border-transparent hover:bg-hover",
                   )}
                 >
                   <span className="min-w-0 flex-1">
@@ -94,7 +94,7 @@ export default function NewComparisonPage() {
           </ul>
         </section>
 
-        <section aria-labelledby="query-title" className="rounded-card border border-border bg-surface p-4 shadow-card sm:p-5">
+        <section aria-labelledby="query-title" className="glass-card p-4 sm:p-5">
           <h2 id="query-title" className="mb-1 flex items-center gap-2 font-medium">
             <span aria-hidden className="size-2 rounded-full bg-track-b" /> 2. Track to check
           </h2>
@@ -113,7 +113,7 @@ export default function NewComparisonPage() {
             }}
             className={clsx(
               "flex min-h-44 flex-col items-center justify-center gap-3 rounded-md border-2 border-dashed p-6 text-center",
-              dragging ? "border-track-b bg-track-b-soft" : "border-border",
+              dragging ? "border-track-b bg-track-b-soft" : "glass-well border-border",
             )}
           >
             {file ? (
@@ -133,7 +133,7 @@ export default function NewComparisonPage() {
                   <button
                     type="button"
                     onClick={() => inputRef.current?.click()}
-                    className="rounded-full border border-border px-3 py-1.5 text-sm hover:bg-muted"
+                    className="glass-control rounded-control px-3 py-1.5 text-sm"
                   >
                     Choose file
                   </button>
@@ -162,7 +162,7 @@ export default function NewComparisonPage() {
         </section>
       </div>
 
-      <section aria-labelledby="run-title" className="mt-4 rounded-card border border-border bg-surface p-4 shadow-card sm:p-5">
+      <section aria-labelledby="run-title" className="mt-4 glass-card p-4 sm:p-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
           <div>
             <h2 id="run-title" className="font-medium">
@@ -177,14 +177,14 @@ export default function NewComparisonPage() {
               type="button"
               disabled={!ready}
               onClick={() => setStage(0)}
-              className="inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground disabled:cursor-not-allowed disabled:opacity-40 sm:ml-auto"
+              className="inline-flex items-center gap-2 glass-primary rounded-control px-4 py-2 text-sm font-medium sm:ml-auto"
             >
               Start analysis <ArrowRight aria-hidden className="size-4" />
             </button>
           ) : done ? (
             <Link
               href={`/cases/${resultCase.id}`}
-              className="inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground sm:ml-auto"
+              className="inline-flex items-center gap-2 glass-primary rounded-control px-4 py-2 text-sm font-medium sm:ml-auto"
             >
               Open the report <ArrowRight aria-hidden className="size-4" />
             </Link>
@@ -199,7 +199,7 @@ export default function NewComparisonPage() {
                   key={item.id}
                   className={clsx(
                     "rounded-md border p-3 text-sm transition-colors",
-                    state === "done" ? "border-border bg-muted" : state === "running" ? "border-foreground" : "border-border opacity-60",
+                    state === "done" ? "glass-well border-transparent" : state === "running" ? "glass-chosen border-transparent" : "border-border opacity-60",
                   )}
                 >
                   <span className="mb-1 flex items-center gap-1.5 font-medium">
@@ -210,7 +210,7 @@ export default function NewComparisonPage() {
                     ) : (
                       <span className="font-mono text-xs text-muted-foreground">{i + 1}</span>
                     )}
-                    {item.label}
+                    <span className={state === "running" ? "glint" : undefined}>{item.label}</span>
                   </span>
                   <span className="text-xs text-muted-foreground">{item.hint}</span>
                 </li>

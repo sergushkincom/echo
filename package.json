@@ -1,8 +1,8 @@
 {
-  "name": "symphony",
-  "version": "0.1.0",
+  "name": "echo",
+  "version": "0.2.0",
   "private": true,
-  "description": "Symphony — a similarity report for music: compare two tracks, see the matched segments, the evidence and a reasoned verdict.",
+  "description": "Echo — a similarity report for music: compare two tracks, see the matched segments, the evidence and a reasoned verdict.",
   "license": "MIT",
   "scripts": {
     "dev": "next dev",

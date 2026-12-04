@@ -15,13 +15,13 @@ const EVIDENCE_ICON: Record<Evidence["kind"], typeof FileText> = {
 
 export function SegmentDetail({ segment, index, bpm }: { segment: Segment; index: number; bpm: number }) {
   return (
-    <article key={segment.id} className="animate-rise rounded-card border border-border bg-surface shadow-card" aria-labelledby="segment-title">
+    <article key={segment.id} className="glass-card" aria-labelledby="segment-title">
       <header className="flex flex-col gap-3 border-b border-border p-4 sm:p-5">
         <div className="flex flex-wrap items-center gap-2">
           <span className="font-mono text-xs text-muted-foreground">Segment {index + 1}</span>
           <StateBadge state={segment.state} />
         </div>
-        <h2 id="segment-title" className="font-serif text-3xl leading-tight">
+        <h2 id="segment-title" className="text-2xl font-semibold tracking-tight">
           {segment.label}
         </h2>
         <dl className="flex flex-wrap gap-x-6 gap-y-1 font-mono text-xs text-muted-foreground">
@@ -65,7 +65,7 @@ export function SegmentDetail({ segment, index, bpm }: { segment: Segment; index
                     <span className="font-mono text-xs text-muted-foreground">{level(value)}</span>
                   </div>
                   <div
-                    className="h-1.5 overflow-hidden rounded-full bg-muted"
+                    className="glass-well h-2 overflow-hidden rounded-full"
                     role="meter"
                     aria-label={dimension.label}
                     aria-valuemin={0}
@@ -73,7 +73,7 @@ export function SegmentDetail({ segment, index, bpm }: { segment: Segment; index
                     aria-valuenow={Math.round(value * 100)}
                     aria-valuetext={level(value)}
                   >
-                    <div className="h-full rounded-full bg-foreground/80" style={{ width: `${value * 100}%` }} />
+                    <div className="h-full rounded-full bg-foreground/85 shadow-[inset_0_1px_0_var(--mark-rim)]" style={{ width: `${value * 100}%` }} />
                   </div>
                   <p className="mt-1 text-xs text-muted-foreground">{dimension.hint}</p>
                 </li>
@@ -89,14 +89,14 @@ export function SegmentDetail({ segment, index, bpm }: { segment: Segment; index
             <History aria-hidden className="size-4 text-muted-foreground" /> Prior art
           </h3>
           <p className="mb-2 text-sm">
-            <span className="font-mono text-2xl">{segment.priorArt.count.toLocaleString("en")}</span>{" "}
+            <span className="font-mono text-2xl font-medium">{segment.priorArt.count.toLocaleString("en")}</span>{" "}
             <span className="text-muted-foreground">earlier works with this material</span>
           </p>
           <p className="text-sm text-muted-foreground">{segment.priorArt.note}</p>
           {segment.priorArt.examples.length > 0 && (
             <ul className="mt-2 flex flex-wrap gap-1.5">
               {segment.priorArt.examples.map((example) => (
-                <li key={example} className="rounded-full bg-muted px-2 py-0.5 text-xs">
+                <li key={example} className="glass-control rounded-full px-2 py-0.5 text-xs">
                   {example}
                 </li>
               ))}

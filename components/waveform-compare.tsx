@@ -39,7 +39,7 @@ export function WaveformCompare({ reference, query, segments, selectedId, onSele
   const ordered = [...segments].sort((first, second) => (first.id === selectedId ? 1 : second.id === selectedId ? -1 : 0));
 
   return (
-    <div className="rounded-card border border-border bg-surface p-4 shadow-card sm:p-5">
+    <div className="glass-card p-4 sm:p-5">
       <TrackRowLabel track={reference} side="a" />
       <div className="relative">
         <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="block h-[212px] w-full" aria-hidden>
@@ -59,7 +59,7 @@ export function WaveformCompare({ reference, query, segments, selectedId, onSele
                 fill={STATE_FILL[segment.state]}
                 fillOpacity={selected ? 0.28 : 0.1}
                 stroke={STATE_FILL[segment.state]}
-                strokeOpacity={selected ? 0.9 : 0.3}
+                strokeOpacity={selected ? 0.9 : 0.35}
                 strokeWidth={selected ? 1.5 : 1}
                 vectorEffect="non-scaling-stroke"
                 style={{ transition: "fill-opacity .2s, stroke-opacity .2s" }}
@@ -130,7 +130,7 @@ function Bars({
         const sec = ((i + 0.5) / peaks.length) * duration;
         const segment = hit(sec);
         const h = Math.max(2, peak * (ROW - 6));
-        const fill = segment ? color : "var(--border-strong)";
+        const fill = segment ? color : "var(--track-idle)";
         const opacity = segment ? (segment.id === selectedId ? 1 : 0.55) : 1;
         return <rect key={i} x={i * step + step * 0.2} y={y + (ROW - h) / 2} width={step * 0.6} height={h} rx={1} fill={fill} opacity={opacity} />;
       })}
@@ -164,7 +164,7 @@ function SegmentHit({
       onClick={() => onSelect(segment.id)}
       className={clsx(
         "absolute h-[30.2%] cursor-pointer rounded-sm border transition-colors",
-        selected ? "border-foreground/60 bg-foreground/[0.04]" : "border-transparent hover:border-foreground/30",
+        selected ? "glass-chosen border-transparent" : "border-transparent hover:bg-hover",
       )}
       style={{ left: `${left}%`, width: `${Math.max(width, 1.2)}%`, top: `${top}%` }}
     />

@@ -42,7 +42,7 @@ export function DecisionBar({ initial }: { initial: CaseStatus }) {
   return (
     <section
       aria-labelledby="decision"
-      className="z-20 rounded-card md:sticky md:bottom-4 border border-border-strong bg-surface/95 p-4 shadow-[0_8px_30px_-8px_rgb(0_0_0/0.25)] backdrop-blur sm:p-5"
+      className="glass-pop z-20 p-4 sm:p-5 md:sticky md:bottom-4"
     >
       <div className="flex flex-col gap-3 md:flex-row md:items-center">
         <div className="min-w-0">
@@ -51,7 +51,7 @@ export function DecisionBar({ initial }: { initial: CaseStatus }) {
           </h2>
           <p className="text-xs text-muted-foreground" aria-live="polite">
             {status === "open"
-              ? "Symphony suggests; you decide. Each step shows its effect first."
+              ? "Echo suggests; you decide. Each step shows its effect first."
               : `Status: ${STATUS_LABEL[status]}. Saved in this demo only, nothing was sent.`}
           </p>
         </div>
@@ -60,7 +60,7 @@ export function DecisionBar({ initial }: { initial: CaseStatus }) {
             <button
               type="button"
               onClick={() => setStatus("open")}
-              className="inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-sm hover:bg-muted"
+              className="inline-flex items-center gap-1.5 glass-control rounded-control px-3 py-1.5 text-sm"
             >
               <Undo2 aria-hidden className="size-4" /> Undo
             </button>
@@ -73,8 +73,8 @@ export function DecisionBar({ initial }: { initial: CaseStatus }) {
                 aria-expanded={pending === item.id}
                 aria-controls="decision-confirm"
                 className={clsx(
-                  "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm",
-                  pending === item.id ? "border-foreground bg-foreground text-background" : "border-border hover:bg-muted",
+                  "inline-flex items-center gap-1.5 rounded-control px-3 py-1.5 text-sm",
+                  pending === item.id ? "glass-primary" : "glass-control",
                 )}
               >
                 <item.icon aria-hidden className="size-4" /> {item.label}
@@ -85,7 +85,7 @@ export function DecisionBar({ initial }: { initial: CaseStatus }) {
       </div>
 
       {action && status === "open" && (
-        <div id="decision-confirm" className="animate-rise mt-4 grid gap-3 border-t border-border pt-4 md:grid-cols-[1fr_auto] md:items-end">
+        <div id="decision-confirm" className="mt-4 grid gap-3 border-t border-border pt-4 md:grid-cols-[1fr_auto] md:items-end">
           <div>
             <p className="mb-2 text-sm">
               <span className="font-medium">What happens: </span>
@@ -99,7 +99,7 @@ export function DecisionBar({ initial }: { initial: CaseStatus }) {
               value={note}
               onChange={(event) => setNote(event.target.value)}
               rows={2}
-              className="mt-1 w-full resize-y rounded-md border border-border bg-background px-3 py-2 text-sm"
+              className="glass-field mt-1 w-full resize-y px-3 py-2 text-sm"
               placeholder="e.g. Hook matches 10 of 11 notes; ask for the session files."
             />
           </div>
@@ -110,7 +110,7 @@ export function DecisionBar({ initial }: { initial: CaseStatus }) {
               setStatus(action.id);
               setPending(null);
             }}
-            className="inline-flex items-center justify-center gap-1.5 rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground disabled:cursor-not-allowed disabled:opacity-40"
+            className="inline-flex items-center justify-center gap-1.5 glass-primary rounded-control px-4 py-2 text-sm font-medium"
           >
             <Check aria-hidden className="size-4" /> Confirm: {action.label.toLowerCase()}
           </button>

@@ -53,7 +53,7 @@ export function PianoRoll({ segment, bpm }: { segment: Segment; bpm: number }) {
       </div>
       <svg
         viewBox={`0 0 ${VW} ${VH}`}
-        className="h-auto w-full rounded-md border border-border bg-background"
+        className="glass-well h-auto w-full rounded-control"
         role="img"
         aria-label={`Piano roll: reference notes in blue, query notes in orange. ${matched} of ${segment.notesA.length} notes coincide after removing the key shift.`}
       >
@@ -185,7 +185,7 @@ function MelodyPlayer({ segment, bpm }: { segment: Segment; bpm: number }) {
       type="button"
       onClick={() => (playing === voice ? stop() : play(voice))}
       aria-pressed={playing === voice}
-      className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-2.5 py-1 text-xs text-foreground hover:bg-muted"
+      className="glass-control inline-flex items-center gap-1.5 rounded-control px-2.5 py-1 text-xs text-foreground"
     >
       {playing === voice ? <Pause aria-hidden className="size-3" /> : <Play aria-hidden className="size-3" />}
       {label}

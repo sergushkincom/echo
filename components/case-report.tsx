@@ -20,7 +20,7 @@ export function CaseReport({ data }: { data: Case }) {
   const coverage = Math.round((matchedSec / data.query.durationSec) * 100);
 
   return (
-    <div className="animate-rise space-y-6">
+    <div className="space-y-6">
       <Link href="/" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
         <ArrowLeft aria-hidden className="size-4" /> All cases
       </Link>
@@ -34,13 +34,13 @@ export function CaseReport({ data }: { data: Case }) {
             <StateBadge state={data.verdict.state} size="md" />
             <span className="text-xs text-muted-foreground">{STATE_HINT[data.verdict.state]}</span>
           </div>
-          <h1 className="font-serif text-4xl leading-[1.05] sm:text-5xl">{data.verdict.headline}</h1>
+          <h1 className="text-3xl font-semibold leading-[1.1] tracking-tight sm:text-[42px]">{data.verdict.headline}</h1>
           <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-muted-foreground">{data.verdict.reason}</p>
         </div>
         <div className="grid content-start gap-3 sm:grid-cols-2 lg:grid-cols-1">
           <TrackCard track={data.reference} side="a" />
           <TrackCard track={data.query} side="b" />
-          <dl className="grid grid-cols-3 gap-3 rounded-card border border-border p-3 text-center sm:col-span-2 lg:col-span-1">
+          <dl className="glass-well grid grid-cols-3 gap-3 rounded-card p-3 text-center sm:col-span-2 lg:col-span-1">
             <Stat label="segments" value={String(data.segments.length)} />
             <Stat label="of query matched" value={`${coverage}%`} />
             <Stat label="strong" value={String(data.segments.filter((item) => item.state === "strong").length)} />
@@ -65,8 +65,8 @@ export function CaseReport({ data }: { data: Case }) {
                 onClick={() => setSelectedId(item.id)}
                 aria-current={item.id === selectedId ? "true" : undefined}
                 className={clsx(
-                  "flex min-w-48 flex-col items-start gap-1 rounded-card border px-3 py-2 text-left transition-colors",
-                  item.id === selectedId ? "border-foreground bg-surface shadow-card" : "border-border hover:bg-surface",
+                  "flex min-w-48 flex-col items-start gap-1 rounded-control px-3 py-2 text-left transition-colors",
+                  item.id === selectedId ? "glass-chosen" : "hover:bg-hover",
                 )}
               >
                 <span className="flex items-center gap-2 text-sm font-medium">

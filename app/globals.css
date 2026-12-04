@@ -1,81 +1,160 @@
 @import "tailwindcss";
 
 /*
- * Symphony — design tokens ("Score").
- * Paper and ink, like a printed score. Two track colours that stay apart for colour-blind users:
- * reference = blue (--track-a), query = orange (--track-b). Match states are named, never only coloured:
- * every state colour comes with a label and an icon.
- * Layers: primitives are the hex values here; semantic tokens below are the only thing components use.
- * Spacing is Tailwind's 4px grid. Every text/background pair holds WCAG AA in both themes.
+ * Echo — design tokens.
+ *
+ * The material is Solid Glass (https://github.com/deeplethe/solid-glass, MIT, © 2026 DeepLethe):
+ * every surface is a thick pane of smoky glass. The finish is at the edge (a line of light on top,
+ * a hairline all round, a shadow gathered underneath), never a gradient across the face. Depth is
+ * thickness: panel < card < popover, thicker = more opaque. One state for hovered, chosen and held.
+ * Values below are adapted from its stylesheet (src/solid-glass.css); the track and state colours
+ * are Echo's own, built on Solid Glass's status hues.
+ *
+ * Echo adds one rule: colour means evidence. The page is neutral grey; the only hues are the two
+ * tracks (reference = blue, query = orange) and the three match states, each always with a word.
+ * Dark follows prefers-color-scheme. Every text/background pair holds WCAG AA in both themes.
  */
+
 :root {
-  --background: #f6f4ef;
-  --surface: #fffdf9;
-  --foreground: #17150f;
-  --muted: #eeebe3;
-  --muted-foreground: #5f5a4e;
-  --border: #e2ddd1;
-  --border-strong: #c9c2b2;
-  --ring: #2f55d4;
+  color-scheme: light;
+  --radius: 0.875rem;
+  --radius-control: 0.7rem;
 
-  --track-a: #2f55d4;
-  --track-a-soft: #e5ebfb;
-  --track-b: #c2410c;
-  --track-b-soft: #fbe9df;
+  --background: oklch(0.925 0.007 265);
+  --foreground: oklch(0.16 0 0);
+  --muted-foreground: oklch(0.45 0 0);
 
-  --state-strong: #b42318;
-  --state-strong-soft: #fdecea;
-  --state-review: #8a5a00;
-  --state-review-soft: #fbf1d9;
-  --state-low: #3d6b4f;
-  --state-low-soft: #e5f0e8;
+  /* Thickness: panel < card < popover. */
+  --panel: oklch(0.975 0.004 265 / 44%);
+  --card: oklch(0.98 0.004 265 / 60%);
+  --popover: oklch(0.985 0.003 265 / 94%);
+  --muted: oklch(0.3 0.02 265 / 7%);
+  --border: oklch(0.3 0.02 265 / 13%);
+  --border-strong: oklch(0.3 0.02 265 / 22%);
+  --ring: oklch(0.2 0 0 / 50%);
 
-  --primary: #17150f;
-  --primary-foreground: #fffdf9;
+  /* The finish. */
+  --glass-rim: oklch(1 0 0 / 90%);
+  --glass-inner: oklch(1 0 0 / 35%);
+  --glass-edge: oklch(0.38 0.03 265 / 10%);
+  --popover-edge: oklch(0.38 0.03 265 / 22%);
+  --popover-under: oklch(0.38 0.03 265 / 16%);
+  --glass-shade: oklch(0.3 0.06 265 / 28%);
+  --glass-contact: oklch(0.25 0.03 265 / 6%);
+  --glass-lift: oklch(0.25 0.03 265 / 14%);
+  --glass-control: oklch(1 0 0 / 55%);
+  --glass-state: oklch(0.3 0.02 265 / 9%);
+  --glass-state-rim: oklch(1 0 0 / 85%);
+  --glass-state-edge: oklch(0.3 0.02 265 / 16%);
+  --hover: oklch(0.3 0.02 265 / 8%);
+  --primary: oklch(0.2 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --primary-solid: 88%;
+  --primary-rim: oklch(1 0 0 / 30%);
+  --primary-under: oklch(0 0 0 / 45%);
+  --primary-inner: oklch(1 0 0 / 7%);
+  --field: oklch(1 0 0 / 60%);
+  --field-rim: oklch(1 0 0);
+  --field-edge: oklch(0.3 0.02 265 / 14%);
+  --well: oklch(0.3 0.02 265 / 5%);
+  --well-shade: oklch(0.3 0.06 265 / 14%);
+  --well-rim: oklch(1 0 0 / 85%);
+  --mark-rim: oklch(1 0 0 / 70%);
+  --glass-blur: blur(26px) saturate(180%);
+  --glass-blur-control: blur(14px);
 
-  --radius: 10px;
-  --shadow-card: 0 1px 2px rgb(23 21 15 / 0.04), 0 1px 3px rgb(23 21 15 / 0.05);
-  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Faint light under the glass (light theme only). */
+  --light-1: oklch(0.68 0.13 165 / 7%);
+  --light-2: oklch(0.75 0.08 240 / 11%);
+  --light-3: oklch(0.68 0.13 165 / 4%);
+
+  /* Evidence colours. */
+  --track-a: oklch(0.5 0.17 255);
+  --track-a-soft: oklch(0.5 0.17 255 / 12%);
+  --track-b: oklch(0.58 0.17 45);
+  --track-b-soft: oklch(0.58 0.17 45 / 13%);
+  --track-idle: oklch(0.3 0.02 265 / 22%);
+
+  --state-strong: oklch(0.52 0.2 27);
+  --state-strong-soft: oklch(0.577 0.245 27 / 12%);
+  --state-review: oklch(0.52 0.12 62);
+  --state-review-soft: oklch(0.66 0.16 58 / 16%);
+  --state-low: oklch(0.5 0.13 152);
+  --state-low-soft: oklch(0.58 0.15 152 / 14%);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #12110e;
-    --surface: #1a1915;
-    --foreground: #f1eee6;
-    --muted: #24221c;
-    --muted-foreground: #a9a393;
-    --border: #2e2b24;
-    --border-strong: #423e33;
-    --ring: #8aa4ff;
+    color-scheme: dark;
+    --background: oklch(0.16 0 0);
+    --foreground: oklch(0.985 0 0);
+    --muted-foreground: oklch(0.72 0 0);
 
-    --track-a: #8aa4ff;
-    --track-a-soft: #1d2440;
-    --track-b: #ff9a5c;
-    --track-b-soft: #3a2316;
+    --panel: oklch(1 0 0 / 4.5%);
+    --card: oklch(0.31 0 0 / 46%);
+    --popover: oklch(0.22 0 0 / 94%);
+    --muted: oklch(1 0 0 / 7%);
+    --border: oklch(1 0 0 / 11%);
+    --border-strong: oklch(1 0 0 / 18%);
+    --ring: oklch(1 0 0 / 45%);
 
-    --state-strong: #ff8a7a;
-    --state-strong-soft: #3a1a16;
-    --state-review: #f2c35b;
-    --state-review-soft: #342810;
-    --state-low: #86c79c;
-    --state-low-soft: #16291d;
+    --glass-rim: oklch(1 0 0 / 16%);
+    --glass-inner: oklch(1 0 0 / 4%);
+    --glass-edge: oklch(1 0 0 / 6%);
+    --popover-edge: var(--glass-edge);
+    --popover-under: oklch(0 0 0 / 0%);
+    --glass-shade: oklch(0 0 0 / 60%);
+    --glass-contact: oklch(0 0 0 / 10%);
+    --glass-lift: oklch(0 0 0 / 22%);
+    --glass-control: oklch(1 0 0 / 7%);
+    --glass-state: oklch(1 0 0 / 7%);
+    --glass-state-rim: oklch(1 0 0 / 11%);
+    --glass-state-edge: oklch(1 0 0 / 9%);
+    --hover: oklch(1 0 0 / 8%);
+    --primary: oklch(0.94 0 0);
+    --primary-foreground: oklch(0.18 0 0);
+    --primary-solid: 86%;
+    --primary-rim: oklch(1 0 0);
+    --primary-under: oklch(0 0 0 / 22%);
+    --primary-inner: oklch(0 0 0 / 7%);
+    --field: oklch(1 0 0 / 6%);
+    --field-rim: oklch(1 0 0 / 15%);
+    --field-edge: oklch(1 0 0 / 8%);
+    --well: oklch(0 0 0 / 22%);
+    --well-shade: oklch(0 0 0 / 38%);
+    --well-rim: oklch(1 0 0 / 9%);
+    --mark-rim: oklch(1 0 0 / 55%);
+    --glass-blur: blur(26px);
 
-    --primary: #f1eee6;
-    --primary-foreground: #12110e;
-    --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3);
+    --light-1: transparent;
+    --light-2: transparent;
+    --light-3: transparent;
+
+    --track-a: oklch(0.72 0.14 252);
+    --track-a-soft: oklch(0.72 0.14 252 / 16%);
+    --track-b: oklch(0.76 0.15 55);
+    --track-b-soft: oklch(0.76 0.15 55 / 16%);
+    --track-idle: oklch(1 0 0 / 16%);
+
+    --state-strong: oklch(0.72 0.17 22);
+    --state-strong-soft: oklch(0.704 0.191 22 / 16%);
+    --state-review: oklch(0.8 0.14 70);
+    --state-review-soft: oklch(0.77 0.15 62 / 16%);
+    --state-low: oklch(0.76 0.15 152);
+    --state-low-soft: oklch(0.74 0.16 152 / 15%);
   }
 }
 
 @theme inline {
   --color-background: var(--background);
-  --color-surface: var(--surface);
   --color-foreground: var(--foreground);
+  --color-surface: var(--card);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-border: var(--border);
   --color-border-strong: var(--border-strong);
   --color-ring: var(--ring);
+  --color-hover: var(--hover);
   --color-track-a: var(--track-a);
   --color-track-a-soft: var(--track-a-soft);
   --color-track-b: var(--track-b);
@@ -89,10 +168,9 @@
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --radius-card: var(--radius);
-  --shadow-card: var(--shadow-card);
+  --radius-control: var(--radius-control);
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
-  --font-serif: var(--font-instrument-serif), ui-serif, Georgia, serif;
 }
 
 html {
@@ -103,15 +181,155 @@ html {
 
 body {
   font-family: var(--font-sans);
-  font-feature-settings: "ss01", "tnum";
+  font-feature-settings: "tnum";
+  background-image:
+    radial-gradient(62rem 42rem at 12% -6rem, var(--light-1), transparent 62%),
+    radial-gradient(52rem 38rem at 92% 4rem, var(--light-2), transparent 60%),
+    radial-gradient(64rem 46rem at 55% 110%, var(--light-3), transparent 62%);
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+
+/* ---- The material (after Solid Glass) ------------------------------------- */
+
+.glass-panel,
+.glass-card,
+.glass-pop,
+.glass-control,
+.glass-primary {
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+
+/* Thinnest: the bars a page is laid out in. */
+.glass-panel {
+  background-color: var(--panel);
+  box-shadow:
+    inset 0 -1px 0 var(--glass-edge),
+    0 1px 0 var(--glass-inner);
+}
+
+/* A pane: rim on top, hairline all round, shadow below. */
+.glass-card {
+  background-color: var(--card);
+  border-radius: var(--radius);
+  box-shadow:
+    inset 0 1px 0 var(--glass-rim),
+    inset 0 0 0 1px var(--glass-inner),
+    0 0 0 1px var(--glass-edge),
+    0 1px 2px var(--glass-contact),
+    0 12px 32px -14px var(--glass-shade);
+}
+
+/* Thickest: what floats over the page (the decision panel). */
+.glass-pop {
+  background-color: var(--popover);
+  border-radius: var(--radius);
+  box-shadow:
+    inset 0 1px 0 var(--glass-rim),
+    inset 0 -1px 0 var(--popover-under),
+    0 0 0 1px var(--popover-edge),
+    0 24px 60px -18px var(--glass-shade),
+    0 6px 16px -6px var(--glass-lift);
+}
+
+/* A small pane of clear glass: secondary buttons, chips. */
+.glass-control {
+  -webkit-backdrop-filter: var(--glass-blur-control);
+  backdrop-filter: var(--glass-blur-control);
+  background-color: var(--glass-control);
+  box-shadow:
+    inset 0 1px 0 var(--glass-rim),
+    0 0 0 1px var(--glass-edge),
+    0 1px 2px var(--glass-contact);
+}
+.glass-control:hover {
+  background-color: var(--hover);
+}
+
+/* One state: hovered, chosen and held open all wear the same small pane. */
+.glass-chosen {
+  background-color: var(--glass-state);
+  box-shadow:
+    inset 0 1px 0 var(--glass-state-rim),
+    0 0 0 1px var(--glass-state-edge);
+}
+
+/* The button that asks to be pressed: a solid pane the colour of the ink. */
+.glass-primary {
+  -webkit-backdrop-filter: var(--glass-blur-control);
+  backdrop-filter: var(--glass-blur-control);
+  background-color: color-mix(in oklch, var(--primary) var(--primary-solid), transparent);
+  color: var(--primary-foreground);
+  box-shadow:
+    inset 0 1px 0 var(--primary-rim),
+    inset 0 -1px 0 var(--primary-under),
+    inset 0 0 0 1px var(--primary-inner),
+    0 1px 2px var(--glass-contact),
+    0 8px 18px -9px var(--glass-shade);
+}
+.glass-primary:hover {
+  background-color: color-mix(in oklch, var(--primary) calc(var(--primary-solid) - 10%), transparent);
+}
+.glass-primary:active {
+  box-shadow:
+    inset 0 1px 0 var(--primary-rim),
+    inset 0 -1px 0 var(--primary-under),
+    0 1px 1px var(--glass-contact);
+}
+.glass-primary:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* A field: clear glass to type on, its line drawn inside the edge. */
+.glass-field {
+  background-color: var(--field);
+  border-radius: var(--radius-control);
+  box-shadow:
+    inset 0 1px 0 var(--field-rim),
+    inset 0 0 0 1px var(--field-edge);
+}
+.glass-field:focus {
+  outline: none;
+  box-shadow:
+    inset 0 1px 0 var(--field-rim),
+    inset 0 0 0 1px var(--ring);
+}
+
+/* A groove cut into the surface: shade under the upper lip, light on the lower one.
+   Echo uses it for anything that holds a signal: meters, the piano roll, the drop zone. */
+.glass-well {
+  background-color: var(--well);
+  box-shadow:
+    inset 0 1px 2px var(--well-shade),
+    inset 0 -1px 0 var(--well-rim);
+}
+
+/* Without transparency: drop the blur, make panes opaque. The edges stay. */
+@media (prefers-reduced-transparency: reduce) {
+  .glass-panel,
+  .glass-card,
+  .glass-pop,
+  .glass-control,
+  .glass-primary {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  :root {
+    --panel: oklch(0.947 0.006 265);
+    --card: oklch(0.958 0.005 265);
+    --popover: oklch(0.98 0.003 265);
+  }
 }
 
 :focus-visible {
-  outline: 3px solid var(--ring);
+  outline: 2px solid var(--ring);
   outline-offset: 2px;
-  border-radius: 4px;
+  border-radius: 6px;
 }
 
+/* Motion means something is running. Nothing moves to decorate. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -121,17 +339,20 @@ body {
   }
 }
 
-@keyframes rise {
+@keyframes glint {
   from {
-    opacity: 0;
-    transform: translateY(4px);
+    background-position: 200% 0;
   }
   to {
-    opacity: 1;
-    transform: none;
+    background-position: -200% 0;
   }
 }
 
-.animate-rise {
-  animation: rise 0.35s var(--ease-out) both;
+/* The slow glint across a running step's label (after Solid Glass's status line). */
+.glint {
+  background: linear-gradient(90deg, var(--foreground) 40%, var(--muted-foreground) 50%, var(--foreground) 60%) 0 0 / 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: glint 2.4s linear infinite;
 }
