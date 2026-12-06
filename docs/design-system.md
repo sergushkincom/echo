@@ -1,51 +1,54 @@
-# Design system — Echo on Solid Glass
+# Design system
 
-Echo's material is [Solid Glass](https://github.com/deeplethe/solid-glass) (DeepLethe, MIT), which describes itself as a design system for AI applications: material, physical, tactile, technical. Echo uses it because it reads like precise studio hardware (a mixing console, a rack unit): calm, exact, built to be looked at for hours. That is the register a forensic audio tool needs. It also keeps the page neutral grey, so colour is free to mean evidence.
+Echo is a listening room: a neutral near-black chassis, warm off-white type, hairline rules, and one meter-amber. The amber is a match. It appears on matched waveform samples, the selected passage, coinciding notes, a dimension that scores high, and the words "Strong match". Buttons, rules and focus stay in the ink.
 
-## What was taken from Solid Glass
+There is no light theme. A forensic report does not flip with the operating system.
 
-Adapted from `src/solid-glass.css` (MIT, © 2026 DeepLethe), credited in the README.
+## Colour
 
-| Solid Glass idea | In Echo |
-|---|---|
-| **The finish is at the edge.** Rim of light on top, hairline round, shadow gathered below; never a gradient on the face | `.glass-card`, `.glass-pop`, `.glass-control` box-shadow stacks, same values |
-| **Depth is thickness.** panel < card < popover; thicker = more opaque | Header = `.glass-panel`, report blocks = `.glass-card`, decision panel = `.glass-pop` (it floats over the report) |
-| **One state.** Hovered, chosen, held open = one small pane of clear glass | `.glass-chosen` on the selected segment (tabs and waveform hit area), the picked catalogue work and the running analysis step |
-| **Solid primary.** The pressed-for button is a pane the colour of the ink, lit on top, shaded below | `.glass-primary`: New comparison, Start analysis, Confirm, and the decision you are about to confirm |
-| **Field.** Clear glass to type on; focus brightens its line, no thick ring | `.glass-field`: catalogue search, decision note |
-| **Groove.** A track cut into the surface: shade under the upper lip, light on the lower one | `.glass-well`: dimension meters, piano roll, summary stats, drop zone, finished analysis steps |
-| **Mark.** A chart bar is a pane standing on its edge | Meter fill carries the mark rim |
-| **Motion means running.** Nothing moves to decorate; a slow glint across the label of what is running | Removed the entrance animation; `.glint` on the running analysis step only |
-| **Without transparency** | `prefers-reduced-transparency` drops the blur and makes panes opaque; edges stay |
-| Palette | Neutral grey page (`oklch(0.925 0.007 265)` light, `oklch(0.16 0 0)` dark), faint light under the glass in light mode only, Geist + Geist Mono |
+| Token | Hex | Use |
+|---|---|---|
+| `--paper` | `#121314` | Page. Near-black, not `#000`. |
+| `--ink` | `#e6e2d8` | Text, focus ring, reference notes |
+| `--muted` | `#a39e96` | Secondary text. About 7:1 on the page. |
+| `--mark` | `#e2b15a` | Matches only |
+| `--wave` | `#8b8f96` | Unmatched waveform samples |
+| `--rule` | `#2e3136` | Hairlines |
+| `--field` | `#181a1e` | Piano roll and the note field |
 
-## What Echo adds
+Reference and query are not two hues. The reference block has a solid edge, the query a dashed one. Waveforms stack, each with its own clock.
 
-**Colour means evidence.** Solid Glass draws charts in greys. Echo keeps everything grey except:
-
-| Token | Light | Dark | Meaning |
-|---|---|---|---|
-| `track-a` | `oklch(0.5 0.17 255)` | `oklch(0.72 0.14 252)` | Reference (blue), built on Solid Glass's `link`/`status-done` hue |
-| `track-b` | `oklch(0.58 0.17 45)` | `oklch(0.76 0.15 55)` | Query (orange), built on `status-interrupted`; blue/orange stays apart for common colour-blindness |
-| `state-strong` | red | red | Strong match (from `destructive`) |
-| `state-review` | amber | amber | Needs expert review (from `status-interrupted`) |
-| `state-low` | green | green | Low concern (from `success`) |
-| `track-idle` | grey 22% | white 16% | Waveform outside any match |
-
-A state is always icon + word + colour, never colour alone.
-
-## Components on the material
-
-| Component | Material |
-|---|---|
-| Waveforms | Bars are marks: idle grey, matched ranges in track colour, selected range at full strength; the selected range wears `.glass-chosen` |
-| Ribbons | State colour at low opacity with a non-scaling hairline; the selected ribbon is thicker and brighter |
-| Piano roll | Sits in a groove. Reference note full row, matching query note lower half, differing query note dashed |
-| Decision panel | The thickest pane (`.glass-pop`), sticky on tablet and desktop; actions are glass controls, the chosen one turns solid |
-| Track cards | Tinted panes in the track's soft colour |
+A state is always an icon and a word. Strong is amber, review is ink, low concern is muted.
 
 ## Type
-Geist for everything, semibold and tight for headings; Geist Mono for timecodes, counts and labels (the machine facts). The serif of v0.1 was dropped: hardware does not use a book face.
 
-## Themes
-Light is "the same panes in daylight"; dark is the material as designed. Dark follows `prefers-color-scheme`. Every text/background pair is chosen for WCAG AA.
+Instrument Serif for the verdict and section titles. IBM Plex Sans for text. IBM Plex Mono for timecodes, scores and counts, with tabular figures on the whole page. All three are SIL Open Font License, loaded with `next/font`. The same three faces are set on [agentic-ui](https://github.com/sergushkincom/agentic-ui); Echo uses the pairing, not that site's CSS.
+
+| Step | Size | Face |
+|---|---|---|
+| Display | clamp 32–44px, tracking −0.03em, line-height 1.05 | Serif |
+| Section | 24px, tracking −0.02em | Serif |
+| Subhead | 17px, weight 500 | Sans |
+| Body | 16px, line-height 1.6, measure 62ch | Sans |
+| Small | 14px | Sans |
+| Data | 13px | Mono |
+
+Section numbers sit in the margin, on the first baseline: 01 verdict, 02 waveforms, 03 the passage, 04 the decision.
+
+## Layout
+
+One shell, 72rem, the same left and right edge on the header, the page and the footer. The report is a text column plus a sticky meta column (case, both tracks, three figures). The decision is a transport along the bottom from 1024px up; on a phone it stays at the end of the report so it does not cover the waveform.
+
+Controls are square. There is no shadow, blur or gradient.
+
+## The instrument
+
+Waveforms are centre-out hairlines. Amber samples are matches, a bracket is the passage you are reading, and a hairline links a range to its partner so the time offset stays measurable. Clocks are zero-padded (`00:52–01:01`) so columns line up. The piano roll draws the reference solid and the query amber on the lower half when the note coincides, dashed when it does not.
+
+## Motion
+
+Hover changes colour in 160ms, ease-out. The analysis step draws a 1px rule across its label while it runs. `prefers-reduced-motion` drops that rule to its finished state and removes transitions. Nothing animates on load.
+
+## Earlier material
+
+v0.2 first used [Solid Glass](https://github.com/deeplethe/solid-glass) (MIT). That material is gone: no panes, no blur, no blue and orange tracks. Nothing in the stylesheet is adapted from it now.

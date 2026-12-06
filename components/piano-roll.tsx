@@ -27,8 +27,9 @@ export function PianoRoll({ segment, bpm }: { segment: Segment; bpm: number }) {
   const LABEL = 36;
   const rowH = Math.max(8, Math.min(16, 200 / rows));
   const VH = rows * rowH;
-  const x = (beat: number) => LABEL + (beat / beats) * (VW - LABEL - 4);
-  const y = (pitch: number) => (high - pitch) * rowH;
+  const px = (value: number) => Math.round(value * 100) / 100;
+  const x = (beat: number) => px(LABEL + (beat / beats) * (VW - LABEL - 4));
+  const y = (pitch: number) => px((high - pitch) * rowH);
 
   const matchKey = (note: Note) => `${note.t}:${note.p}`;
   const aKeys = new Set(segment.notesA.map(matchKey));
@@ -36,35 +37,35 @@ export function PianoRoll({ segment, bpm }: { segment: Segment; bpm: number }) {
 
   return (
     <div>
-      <div className="mb-3 flex flex-wrap items-center gap-3">
-        <h3 className="text-sm font-medium">Melody, note by note</h3>
-        <span className="font-mono text-xs text-muted-foreground">
+      <div className="mb-3 flex flex-wrap items-baseline gap-x-4 gap-y-2">
+        <h3 className="type-subhead">Melody, note by note</h3>
+        <span className="font-mono text-[13px] tabular-nums text-muted">
           {aligned ? `${matched} of ${segment.notesA.length} notes coincide` : `query at ${formatSemitones(segment.transposition)}`}
         </span>
-        <label className="ml-auto inline-flex cursor-pointer items-center gap-2 text-xs text-muted-foreground">
+        <label className="ml-auto inline-flex cursor-pointer items-center gap-2 text-[13px] text-muted">
           <input
             type="checkbox"
             checked={aligned}
             onChange={(event) => setAligned(event.target.checked)}
-            className="size-4 accent-[var(--foreground)]"
+            className="size-3.5 accent-[var(--ink)]"
           />
           Remove key shift ({formatSemitones(segment.transposition)})
         </label>
       </div>
       <svg
         viewBox={`0 0 ${VW} ${VH}`}
-        className="glass-well h-auto w-full rounded-control"
+        className="well h-auto w-full"
         role="img"
-        aria-label={`Piano roll: reference notes in blue, query notes in orange. ${matched} of ${segment.notesA.length} notes coincide after removing the key shift.`}
+        aria-label={`Piano roll. Reference notes are solid. Query notes are amber on the lower half when they coincide, and a dashed outline when they differ. ${matched} of ${segment.notesA.length} notes coincide after removing the key shift.`}
       >
         {Array.from({ length: rows }, (_, i) => {
           const pitch = high - i;
           const black = [1, 3, 6, 8, 10].includes(pitch % 12);
           return (
             <g key={pitch}>
-              <rect x={LABEL} y={i * rowH} width={VW - LABEL} height={rowH} fill={black ? "var(--muted)" : "transparent"} />
+              <rect x={LABEL} y={i * rowH} width={VW - LABEL} height={rowH} fill={black ? "var(--paper)" : "transparent"} opacity={black ? 0.55 : 1} />
               {pitch % 12 === 0 || pitch % 12 === 7 ? (
-                <text x={4} y={i * rowH + rowH * 0.75} fontSize={9} fill="var(--muted-foreground)" fontFamily="var(--font-mono)">
+                <text x={4} y={i * rowH + rowH * 0.75} fontSize={9} fill="var(--muted)" fontFamily="var(--font-mono)">
                   {noteName(pitch)}
                 </text>
               ) : null}
@@ -78,8 +79,9 @@ export function PianoRoll({ segment, bpm }: { segment: Segment; bpm: number }) {
             x2={x(beat)}
             y1={0}
             y2={VH}
-            stroke="var(--border)"
-            strokeWidth={beat % 4 === 0 ? 1.2 : 0.5}
+            stroke="var(--rule)"
+            strokeWidth={beat % 4 === 0 ? 1 : 0.5}
+            vectorEffect="non-scaling-stroke"
           />
         ))}
         {segment.notesA.map((note, i) => (
@@ -87,11 +89,10 @@ export function PianoRoll({ segment, bpm }: { segment: Segment; bpm: number }) {
             key={`a${i}`}
             x={x(note.t) + 1}
             y={y(note.p) + 1}
-            width={x(note.t + note.d) - x(note.t) - 2}
-            height={rowH - 2}
-            rx={2}
-            fill="var(--track-a)"
-            opacity={0.85}
+            width={px(Math.max(1.5, x(note.t + note.d) - x(note.t) - 2))}
+            height={px(rowH - 2)}
+            fill="var(--ink)"
+            opacity={0.92}
           />
         ))}
         {notesB.map((note, i) => {
@@ -100,32 +101,40 @@ export function PianoRoll({ segment, bpm }: { segment: Segment; bpm: number }) {
             <rect
               key={`b${i}`}
               x={x(note.t) + 1.5}
-              y={hit ? y(note.p) + rowH / 2 : y(note.p) + 1.5}
-              width={Math.max(2, x(note.t + note.d) - x(note.t) - 3)}
-              height={hit ? rowH / 2 - 1 : rowH - 3}
-              rx={1.5}
-              fill={hit ? "var(--track-b)" : "none"}
-              stroke="var(--track-b)"
-              strokeWidth={1.5}
+              y={px(hit ? y(note.p) + rowH / 2 : y(note.p) + 1.5)}
+              width={px(Math.max(1.5, x(note.t + note.d) - x(note.t) - 3))}
+              height={px(hit ? rowH / 2 - 1.5 : rowH - 3)}
+              fill={hit ? "var(--mark)" : "none"}
+              stroke={hit ? "var(--mark)" : "var(--muted)"}
+              strokeWidth={1}
               strokeDasharray={hit ? undefined : "3 2"}
+              vectorEffect="non-scaling-stroke"
             />
           );
         })}
       </svg>
-      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted-foreground">
-        <Legend className="bg-track-a" text="Reference" />
-        <Legend className="bg-track-b" text="Query, matching (lower half)" />
-        <Legend className="border border-dashed border-track-b" text="Query, different" />
+      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-[13px] text-muted">
+        <Legend swatch="ref" text="Reference" />
+        <Legend swatch="hit" text="Query, same note" />
+        <Legend swatch="diff" text="Query, different note" />
         <MelodyPlayer segment={segment} bpm={bpm} />
       </div>
     </div>
   );
 }
 
-function Legend({ className, text }: { className: string; text: string }) {
+function Legend({ swatch, text }: { swatch: "ref" | "hit" | "diff"; text: string }) {
   return (
-    <span className="inline-flex items-center gap-1.5">
-      <span aria-hidden className={clsx("inline-block h-2.5 w-4 rounded-sm", className)} />
+    <span className="inline-flex items-center gap-2">
+      <span
+        aria-hidden
+        className={clsx(
+          "inline-block h-2.5 w-3.5",
+          swatch === "ref" && "bg-foreground",
+          swatch === "hit" && "bg-mark",
+          swatch === "diff" && "border border-dashed border-muted",
+        )}
+      />
       {text}
     </span>
   );
@@ -185,9 +194,9 @@ function MelodyPlayer({ segment, bpm }: { segment: Segment; bpm: number }) {
       type="button"
       onClick={() => (playing === voice ? stop() : play(voice))}
       aria-pressed={playing === voice}
-      className="glass-control inline-flex items-center gap-1.5 rounded-control px-2.5 py-1 text-xs text-foreground"
+      className="btn btn-sm"
     >
-      {playing === voice ? <Pause aria-hidden className="size-3" /> : <Play aria-hidden className="size-3" />}
+      {playing === voice ? <Pause aria-hidden className="size-3" strokeWidth={1.5} /> : <Play aria-hidden className="size-3" strokeWidth={1.5} />}
       {label}
     </button>
   );

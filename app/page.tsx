@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Plus, Sparkles } from "lucide-react";
+import { Folio } from "@/components/folio";
 import { StateBadge } from "@/components/state-badge";
 import { formatDate } from "@/lib/format";
 import { CASES } from "@/lib/mock";
@@ -10,93 +10,90 @@ export default function CasesPage() {
   const closed = CASES.filter((item) => item.status !== "open");
 
   return (
-    <div>
-      <section className="mb-10 grid gap-6 md:grid-cols-[1.4fr_1fr] md:items-end">
+    <div className="shell py-10 sm:py-14">
+      <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1.5fr)_18rem]">
         <div>
-          <p className="mb-3 font-mono text-xs uppercase tracking-wider text-muted-foreground">Similarity cases</p>
-          <h1 className="text-3xl font-semibold leading-[1.1] tracking-tight sm:text-[42px]">
-            Is it the same song? <br className="hidden sm:block" />
-            <span className="text-muted-foreground">Show the notes, then decide.</span>
-          </h1>
+          <h1 className="type-display">Is it the same song?</h1>
+          <p className="type-section mt-3 text-muted">Show the notes, then decide.</p>
         </div>
-        <div className="flex flex-col gap-3 md:items-end">
-          <p className="max-w-sm text-sm text-muted-foreground md:text-right">
+        <div>
+          <p className="max-w-[34ch] text-sm leading-relaxed text-muted">
             Echo compares a work from the catalogue with a new track, finds the matching passages and explains each one. It
             never decides on its own: a person escalates, closes or dismisses the case.
           </p>
-          <Link
-            href="/new"
-            className="inline-flex items-center gap-2 glass-primary rounded-control px-4 py-2 text-sm font-medium"
-          >
-            <Plus aria-hidden className="size-4" /> New comparison
+          <Link href="/new" className="btn btn-solid mt-5">
+            New comparison
           </Link>
         </div>
-      </section>
+      </div>
 
-      <CaseList title="Open" count={open.length} items={open} />
-      <CaseList title="Closed" count={closed.length} items={closed} />
+      <div className="mt-14 border-t border-line pt-10">
+        <CaseList n="01" title="Open" items={open} />
+      </div>
+      <div className="mt-14 border-t border-line pt-10">
+        <CaseList n="02" title="Closed" items={closed} />
+      </div>
     </div>
   );
 }
 
-function CaseList({ title, count, items }: { title: string; count: number; items: typeof CASES }) {
+function CaseList({ n, title, items }: { n: string; title: string; items: typeof CASES }) {
   if (!items.length) return null;
   return (
-    <section className="mb-10" aria-labelledby={`list-${title}`}>
-      <h2 id={`list-${title}`} className="mb-3 flex items-baseline gap-2 text-sm font-medium">
-        {title} <span className="font-mono text-xs text-muted-foreground">{count}</span>
-      </h2>
-      <ul className="glass-card divide-y divide-border overflow-hidden">
-        {items.map((item) => {
+    <section aria-labelledby={`list-${title}`}>
+      <Folio
+        n={n}
+        titleId={`list-${title}`}
+        title={
+          <>
+            {title}
+            <span className="ml-3 font-mono text-[13px] font-normal tracking-normal text-muted tabular-nums">{items.length}</span>
+          </>
+        }
+      />
+      <ul className="mt-6 border-t border-line">
+        {items.map((item, index) => {
           const strong = item.segments.filter((segment) => segment.state === "strong").length;
           return (
             <li key={item.id}>
               <Link
                 href={`/cases/${item.id}`}
-                className="group grid gap-3 px-4 py-4 hover:bg-hover sm:grid-cols-[1fr_auto] sm:items-center sm:px-5"
+                className="grid grid-cols-[1.75rem_minmax(0,1fr)] items-start gap-x-3 border-b border-line py-4 transition-colors duration-150 ease-out hover:bg-hover sm:grid-cols-[1.75rem_minmax(0,1fr)_7.5rem_6.75rem]"
               >
-                <div className="min-w-0">
-                  <div className="mb-1.5 flex flex-wrap items-center gap-2">
+                <span className="pt-0.5 font-mono text-[13px] tabular-nums text-muted">{String(index + 1).padStart(2, "0")}</span>
+                <span className="min-w-0">
+                  <span className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
                     <StateBadge state={item.verdict.state} />
-                    {item.query.signal && (
-                      <span className="inline-flex items-center gap-1 glass-control rounded-full px-2 py-0.5 text-xs text-muted-foreground">
-                        <Sparkles aria-hidden className="size-3" /> Provenance signal
-                      </span>
-                    )}
-                    {item.status !== "open" && (
-                      <span className="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">{STATUS_LABEL[item.status]}</span>
-                    )}
-                  </div>
-                  <p className="truncate font-medium">{item.verdict.headline}</p>
-                  <p className="mt-1 flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
-                    <TrackChip color="a" text={`${item.reference.title} · ${item.reference.artist}, ${item.reference.year}`} />
-                    <span aria-hidden>↔</span>
-                    <TrackChip color="b" text={`${item.query.title} · ${item.query.artist}`} />
-                  </p>
-                </div>
-                <div className="flex items-center gap-6 text-sm text-muted-foreground sm:justify-end">
-                  <span>
-                    <span className="font-mono text-foreground">{item.segments.length}</span> segments
-                    {strong > 0 && <span className="text-strong"> · {strong} strong</span>}
+                    {item.query.signal ? <span className="font-mono text-[12px] text-muted">Signal</span> : null}
+                    {item.status !== "open" ? <span className="text-sm text-muted">{STATUS_LABEL[item.status]}</span> : null}
                   </span>
-                  <span className="hidden md:inline">{item.requester}</span>
-                  <span className="font-mono text-xs">{formatDate(item.updatedAt)}</span>
-                  <ArrowRight aria-hidden className="size-4 transition-transform group-hover:translate-x-0.5" />
-                </div>
+                  <span className="mt-1.5 block text-[15px] leading-snug">{item.verdict.headline}</span>
+                  <span className="mt-1.5 block text-sm text-muted">
+                    {item.reference.title}, {item.reference.artist}
+                  </span>
+                  <span className="block text-sm text-muted">
+                    against {item.query.title}, {item.query.artist}
+                  </span>
+                  <span className="mt-1 block text-[13px] text-muted">{item.requester}</span>
+                  <span className="mt-2 flex gap-4 font-mono text-[13px] tabular-nums text-muted sm:hidden">
+                    <span>
+                      {item.segments.length} segments{strong > 0 ? `, ${strong} strong` : ""}
+                    </span>
+                    <span>{formatDate(item.updatedAt)}</span>
+                  </span>
+                </span>
+                <span className="hidden pt-0.5 text-right font-mono text-[13px] tabular-nums leading-5 sm:block">
+                  <span className="block text-foreground">{item.segments.length} segments</span>
+                  {strong > 0 ? <span className="mt-1 block text-mark">{strong} strong</span> : null}
+                </span>
+                <span className="hidden pt-0.5 text-right font-mono text-[13px] tabular-nums whitespace-nowrap text-muted sm:block">
+                  {formatDate(item.updatedAt)}
+                </span>
               </Link>
             </li>
           );
         })}
       </ul>
     </section>
-  );
-}
-
-function TrackChip({ color, text }: { color: "a" | "b"; text: string }) {
-  return (
-    <span className="inline-flex min-w-0 items-center gap-1.5">
-      <span aria-hidden className={color === "a" ? "size-2 rounded-full bg-track-a" : "size-2 rounded-full bg-track-b"} />
-      <span className="truncate">{text}</span>
-    </span>
   );
 }

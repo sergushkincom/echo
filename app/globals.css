@@ -1,358 +1,251 @@
 @import "tailwindcss";
 
 /*
- * Echo — design tokens.
+ * Echo — a dark listening room, not a dashboard.
+ * Chassis is a neutral near-black. Type is warm off-white. One meter-amber
+ * marks a match and nothing else: waveforms, coinciding notes, a high score,
+ * the strong-match word.
  *
- * The material is Solid Glass (https://github.com/deeplethe/solid-glass, MIT, © 2026 DeepLethe):
- * every surface is a thick pane of smoky glass. The finish is at the edge (a line of light on top,
- * a hairline all round, a shadow gathered underneath), never a gradient across the face. Depth is
- * thickness: panel < card < popover, thicker = more opaque. One state for hovered, chosen and held.
- * Values below are adapted from its stylesheet (src/solid-glass.css); the track and state colours
- * are Echo's own, built on Solid Glass's status hues.
- *
- * Echo adds one rule: colour means evidence. The page is neutral grey; the only hues are the two
- * tracks (reference = blue, query = orange) and the three match states, each always with a word.
- * Dark follows prefers-color-scheme. Every text/background pair holds WCAG AA in both themes.
+ * Instrument Serif for display, IBM Plex Sans for text, IBM Plex Mono for
+ * timecodes, scores and figures (SIL OFL, via next/font). The same three
+ * faces are used on https://github.com/sergushkincom/agentic-ui — the pairing
+ * only, not its CSS.
  */
 
 :root {
-  color-scheme: light;
-  --radius: 0.875rem;
-  --radius-control: 0.7rem;
-
-  --background: oklch(0.925 0.007 265);
-  --foreground: oklch(0.16 0 0);
-  --muted-foreground: oklch(0.45 0 0);
-
-  /* Thickness: panel < card < popover. */
-  --panel: oklch(0.975 0.004 265 / 44%);
-  --card: oklch(0.98 0.004 265 / 60%);
-  --popover: oklch(0.985 0.003 265 / 94%);
-  --muted: oklch(0.3 0.02 265 / 7%);
-  --border: oklch(0.3 0.02 265 / 13%);
-  --border-strong: oklch(0.3 0.02 265 / 22%);
-  --ring: oklch(0.2 0 0 / 50%);
-
-  /* The finish. */
-  --glass-rim: oklch(1 0 0 / 90%);
-  --glass-inner: oklch(1 0 0 / 35%);
-  --glass-edge: oklch(0.38 0.03 265 / 10%);
-  --popover-edge: oklch(0.38 0.03 265 / 22%);
-  --popover-under: oklch(0.38 0.03 265 / 16%);
-  --glass-shade: oklch(0.3 0.06 265 / 28%);
-  --glass-contact: oklch(0.25 0.03 265 / 6%);
-  --glass-lift: oklch(0.25 0.03 265 / 14%);
-  --glass-control: oklch(1 0 0 / 55%);
-  --glass-state: oklch(0.3 0.02 265 / 9%);
-  --glass-state-rim: oklch(1 0 0 / 85%);
-  --glass-state-edge: oklch(0.3 0.02 265 / 16%);
-  --hover: oklch(0.3 0.02 265 / 8%);
-  --primary: oklch(0.2 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --primary-solid: 88%;
-  --primary-rim: oklch(1 0 0 / 30%);
-  --primary-under: oklch(0 0 0 / 45%);
-  --primary-inner: oklch(1 0 0 / 7%);
-  --field: oklch(1 0 0 / 60%);
-  --field-rim: oklch(1 0 0);
-  --field-edge: oklch(0.3 0.02 265 / 14%);
-  --well: oklch(0.3 0.02 265 / 5%);
-  --well-shade: oklch(0.3 0.06 265 / 14%);
-  --well-rim: oklch(1 0 0 / 85%);
-  --mark-rim: oklch(1 0 0 / 70%);
-  --glass-blur: blur(26px) saturate(180%);
-  --glass-blur-control: blur(14px);
-
-  /* Faint light under the glass (light theme only). */
-  --light-1: oklch(0.68 0.13 165 / 7%);
-  --light-2: oklch(0.75 0.08 240 / 11%);
-  --light-3: oklch(0.68 0.13 165 / 4%);
-
-  /* Evidence colours. */
-  --track-a: oklch(0.5 0.17 255);
-  --track-a-soft: oklch(0.5 0.17 255 / 12%);
-  --track-b: oklch(0.58 0.17 45);
-  --track-b-soft: oklch(0.58 0.17 45 / 13%);
-  --track-idle: oklch(0.3 0.02 265 / 22%);
-
-  --state-strong: oklch(0.52 0.2 27);
-  --state-strong-soft: oklch(0.577 0.245 27 / 12%);
-  --state-review: oklch(0.52 0.12 62);
-  --state-review-soft: oklch(0.66 0.16 58 / 16%);
-  --state-low: oklch(0.5 0.13 152);
-  --state-low-soft: oklch(0.58 0.15 152 / 14%);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    color-scheme: dark;
-    --background: oklch(0.16 0 0);
-    --foreground: oklch(0.985 0 0);
-    --muted-foreground: oklch(0.72 0 0);
-
-    --panel: oklch(1 0 0 / 4.5%);
-    --card: oklch(0.31 0 0 / 46%);
-    --popover: oklch(0.22 0 0 / 94%);
-    --muted: oklch(1 0 0 / 7%);
-    --border: oklch(1 0 0 / 11%);
-    --border-strong: oklch(1 0 0 / 18%);
-    --ring: oklch(1 0 0 / 45%);
-
-    --glass-rim: oklch(1 0 0 / 16%);
-    --glass-inner: oklch(1 0 0 / 4%);
-    --glass-edge: oklch(1 0 0 / 6%);
-    --popover-edge: var(--glass-edge);
-    --popover-under: oklch(0 0 0 / 0%);
-    --glass-shade: oklch(0 0 0 / 60%);
-    --glass-contact: oklch(0 0 0 / 10%);
-    --glass-lift: oklch(0 0 0 / 22%);
-    --glass-control: oklch(1 0 0 / 7%);
-    --glass-state: oklch(1 0 0 / 7%);
-    --glass-state-rim: oklch(1 0 0 / 11%);
-    --glass-state-edge: oklch(1 0 0 / 9%);
-    --hover: oklch(1 0 0 / 8%);
-    --primary: oklch(0.94 0 0);
-    --primary-foreground: oklch(0.18 0 0);
-    --primary-solid: 86%;
-    --primary-rim: oklch(1 0 0);
-    --primary-under: oklch(0 0 0 / 22%);
-    --primary-inner: oklch(0 0 0 / 7%);
-    --field: oklch(1 0 0 / 6%);
-    --field-rim: oklch(1 0 0 / 15%);
-    --field-edge: oklch(1 0 0 / 8%);
-    --well: oklch(0 0 0 / 22%);
-    --well-shade: oklch(0 0 0 / 38%);
-    --well-rim: oklch(1 0 0 / 9%);
-    --mark-rim: oklch(1 0 0 / 55%);
-    --glass-blur: blur(26px);
-
-    --light-1: transparent;
-    --light-2: transparent;
-    --light-3: transparent;
-
-    --track-a: oklch(0.72 0.14 252);
-    --track-a-soft: oklch(0.72 0.14 252 / 16%);
-    --track-b: oklch(0.76 0.15 55);
-    --track-b-soft: oklch(0.76 0.15 55 / 16%);
-    --track-idle: oklch(1 0 0 / 16%);
-
-    --state-strong: oklch(0.72 0.17 22);
-    --state-strong-soft: oklch(0.704 0.191 22 / 16%);
-    --state-review: oklch(0.8 0.14 70);
-    --state-review-soft: oklch(0.77 0.15 62 / 16%);
-    --state-low: oklch(0.76 0.15 152);
-    --state-low-soft: oklch(0.74 0.16 152 / 15%);
-  }
+  color-scheme: dark;
+  --paper: #121314;
+  --ink: #e6e2d8;
+  --muted: #a39e96;
+  --mark: #e2b15a;
+  --wave: #8b8f96;
+  --rule: #2e3136;
+  --rule-strong: #5c616a;
+  --field: #181a1e;
+  --hover: #22242a;
+  --font-display: var(--font-display-face), "Iowan Old Style", Georgia, serif;
+  --font-sans: var(--font-sans-face), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-mono-face), ui-monospace, "SFMono-Regular", monospace;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-surface: var(--card);
+  --color-background: var(--paper);
+  --color-foreground: var(--ink);
   --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-border: var(--border);
-  --color-border-strong: var(--border-strong);
-  --color-ring: var(--ring);
+  --color-mark: var(--mark);
+  --color-wave: var(--wave);
+  --color-line: var(--rule);
+  --color-line-strong: var(--rule-strong);
+  --color-field: var(--field);
   --color-hover: var(--hover);
-  --color-track-a: var(--track-a);
-  --color-track-a-soft: var(--track-a-soft);
-  --color-track-b: var(--track-b);
-  --color-track-b-soft: var(--track-b-soft);
-  --color-strong: var(--state-strong);
-  --color-strong-soft: var(--state-strong-soft);
-  --color-review: var(--state-review);
-  --color-review-soft: var(--state-review-soft);
-  --color-low: var(--state-low);
-  --color-low-soft: var(--state-low-soft);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --radius-card: var(--radius);
-  --radius-control: var(--radius-control);
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-sans: var(--font-sans-face), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-mono-face), ui-monospace, monospace;
+  --font-display: var(--font-display-face), Georgia, serif;
 }
 
 html {
-  background: var(--background);
-  color: var(--foreground);
+  background: var(--paper);
+  color: var(--ink);
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
 body {
+  background: var(--paper);
+  color: var(--ink);
   font-family: var(--font-sans);
-  font-feature-settings: "tnum";
-  background-image:
-    radial-gradient(62rem 42rem at 12% -6rem, var(--light-1), transparent 62%),
-    radial-gradient(52rem 38rem at 92% 4rem, var(--light-2), transparent 60%),
-    radial-gradient(64rem 46rem at 55% 110%, var(--light-3), transparent 62%);
-  background-repeat: no-repeat;
-  background-attachment: fixed;
+  font-size: 1rem;
+  line-height: 1.6;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+  font-synthesis: none;
 }
 
-/* ---- The material (after Solid Glass) ------------------------------------- */
-
-.glass-panel,
-.glass-card,
-.glass-pop,
-.glass-control,
-.glass-primary {
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
-}
-
-/* Thinnest: the bars a page is laid out in. */
-.glass-panel {
-  background-color: var(--panel);
-  box-shadow:
-    inset 0 -1px 0 var(--glass-edge),
-    0 1px 0 var(--glass-inner);
-}
-
-/* A pane: rim on top, hairline all round, shadow below. */
-.glass-card {
-  background-color: var(--card);
-  border-radius: var(--radius);
-  box-shadow:
-    inset 0 1px 0 var(--glass-rim),
-    inset 0 0 0 1px var(--glass-inner),
-    0 0 0 1px var(--glass-edge),
-    0 1px 2px var(--glass-contact),
-    0 12px 32px -14px var(--glass-shade);
-}
-
-/* Thickest: what floats over the page (the decision panel). */
-.glass-pop {
-  background-color: var(--popover);
-  border-radius: var(--radius);
-  box-shadow:
-    inset 0 1px 0 var(--glass-rim),
-    inset 0 -1px 0 var(--popover-under),
-    0 0 0 1px var(--popover-edge),
-    0 24px 60px -18px var(--glass-shade),
-    0 6px 16px -6px var(--glass-lift);
-}
-
-/* A small pane of clear glass: secondary buttons, chips. */
-.glass-control {
-  -webkit-backdrop-filter: var(--glass-blur-control);
-  backdrop-filter: var(--glass-blur-control);
-  background-color: var(--glass-control);
-  box-shadow:
-    inset 0 1px 0 var(--glass-rim),
-    0 0 0 1px var(--glass-edge),
-    0 1px 2px var(--glass-contact);
-}
-.glass-control:hover {
-  background-color: var(--hover);
-}
-
-/* One state: hovered, chosen and held open all wear the same small pane. */
-.glass-chosen {
-  background-color: var(--glass-state);
-  box-shadow:
-    inset 0 1px 0 var(--glass-state-rim),
-    0 0 0 1px var(--glass-state-edge);
-}
-
-/* The button that asks to be pressed: a solid pane the colour of the ink. */
-.glass-primary {
-  -webkit-backdrop-filter: var(--glass-blur-control);
-  backdrop-filter: var(--glass-blur-control);
-  background-color: color-mix(in oklch, var(--primary) var(--primary-solid), transparent);
-  color: var(--primary-foreground);
-  box-shadow:
-    inset 0 1px 0 var(--primary-rim),
-    inset 0 -1px 0 var(--primary-under),
-    inset 0 0 0 1px var(--primary-inner),
-    0 1px 2px var(--glass-contact),
-    0 8px 18px -9px var(--glass-shade);
-}
-.glass-primary:hover {
-  background-color: color-mix(in oklch, var(--primary) calc(var(--primary-solid) - 10%), transparent);
-}
-.glass-primary:active {
-  box-shadow:
-    inset 0 1px 0 var(--primary-rim),
-    inset 0 -1px 0 var(--primary-under),
-    0 1px 1px var(--glass-contact);
-}
-.glass-primary:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
-/* A field: clear glass to type on, its line drawn inside the edge. */
-.glass-field {
-  background-color: var(--field);
-  border-radius: var(--radius-control);
-  box-shadow:
-    inset 0 1px 0 var(--field-rim),
-    inset 0 0 0 1px var(--field-edge);
-}
-.glass-field:focus {
-  outline: none;
-  box-shadow:
-    inset 0 1px 0 var(--field-rim),
-    inset 0 0 0 1px var(--ring);
-}
-
-/* A groove cut into the surface: shade under the upper lip, light on the lower one.
-   Echo uses it for anything that holds a signal: meters, the piano roll, the drop zone. */
-.glass-well {
-  background-color: var(--well);
-  box-shadow:
-    inset 0 1px 2px var(--well-shade),
-    inset 0 -1px 0 var(--well-rim);
-}
-
-/* Without transparency: drop the blur, make panes opaque. The edges stay. */
-@media (prefers-reduced-transparency: reduce) {
-  .glass-panel,
-  .glass-card,
-  .glass-pop,
-  .glass-control,
-  .glass-primary {
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-  :root {
-    --panel: oklch(0.947 0.006 265);
-    --card: oklch(0.958 0.005 265);
-    --popover: oklch(0.98 0.003 265);
-  }
+::selection {
+  background: var(--mark);
+  color: var(--paper);
 }
 
 :focus-visible {
-  outline: 2px solid var(--ring);
+  outline: 2px solid var(--ink);
   outline-offset: 2px;
-  border-radius: 6px;
+  scroll-margin-top: 4.5rem;
+  scroll-margin-bottom: 8rem;
 }
 
-/* Motion means something is running. Nothing moves to decorate. */
+::placeholder {
+  color: var(--muted);
+}
+
+.shell {
+  width: 100%;
+  max-width: 72rem;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+}
+
+@media (min-width: 640px) {
+  .shell {
+    padding-inline: 2rem;
+  }
+}
+
+@layer components {
+  .type-display {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(2rem, 1.45rem + 1.8vw, 2.75rem);
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+
+  .type-section {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 1.5rem;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  .type-subhead {
+    font-family: var(--font-sans);
+    font-weight: 500;
+    font-size: 1.0625rem;
+    line-height: 1.35;
+    letter-spacing: -0.011em;
+    text-wrap: balance;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    min-height: 2.25rem;
+    padding: 0.4rem 0.85rem;
+    border: 1px solid var(--rule-strong);
+    border-radius: 0;
+    background: transparent;
+    color: var(--ink);
+    font-size: 0.875rem;
+    line-height: 1.2;
+    cursor: pointer;
+    transition:
+      background-color 160ms ease-out,
+      color 160ms ease-out,
+      border-color 160ms ease-out;
+  }
+
+  .btn:hover {
+    background: var(--hover);
+  }
+
+  .btn[aria-pressed="true"],
+  .btn[data-on="true"] {
+    background: var(--ink);
+    color: var(--paper);
+    border-color: var(--ink);
+  }
+
+  .btn-solid {
+    background: var(--ink);
+    color: var(--paper);
+    border-color: var(--ink);
+  }
+
+  .btn-solid:hover {
+    background: #f3efe6;
+  }
+
+  .btn:disabled,
+  .btn-solid:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  .btn-sm {
+    min-height: 1.75rem;
+    padding: 0.15rem 0.55rem;
+    font-size: 0.75rem;
+  }
+
+  .field {
+    width: 100%;
+    border: 0;
+    border-bottom: 1px solid var(--rule-strong);
+    border-radius: 0;
+    background: transparent;
+    color: var(--ink);
+    padding: 0.55rem 0;
+    font: inherit;
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+
+  .field-box {
+    width: 100%;
+    border: 1px solid var(--rule-strong);
+    border-radius: 0;
+    background: var(--field);
+    color: var(--ink);
+    padding: 0.55rem 0.7rem;
+    font: inherit;
+    font-size: 0.875rem;
+    line-height: 1.45;
+    resize: vertical;
+  }
+
+  .well {
+    background: var(--field);
+    border: 1px solid var(--rule);
+  }
+}
+
+.transport {
+  z-index: 20;
+  border-top: 1px solid var(--rule);
+  background: var(--paper);
+}
+
+/* A short bar can sit on the viewport. On a phone the actions stack and would cover the waveform. */
+@media (min-width: 1024px) {
+  .transport {
+    position: sticky;
+    bottom: 0;
+  }
+}
+
+@keyframes step-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.step-fill {
+  height: 1px;
+  width: 100%;
+  transform-origin: left center;
+  background: var(--ink);
+  animation: step-fill 640ms linear forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .step-fill {
+    animation: none;
+    transform: none;
+  }
+
   *,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
-}
-
-@keyframes glint {
-  from {
-    background-position: 200% 0;
-  }
-  to {
-    background-position: -200% 0;
-  }
-}
-
-/* The slow glint across a running step's label (after Solid Glass's status line). */
-.glint {
-  background: linear-gradient(90deg, var(--foreground) 40%, var(--muted-foreground) 50%, var(--foreground) 60%) 0 0 / 200% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: glint 2.4s linear infinite;
 }

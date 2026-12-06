@@ -1,10 +1,29 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { IBM_Plex_Mono, IBM_Plex_Sans, Instrument_Serif } from "next/font/google";
 import Link from "next/link";
+import { Nav } from "@/components/nav";
 import "./globals.css";
 
-const sans = Geist({ subsets: ["latin"], variable: "--font-geist-sans" });
-const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono" });
+const sans = IBM_Plex_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  variable: "--font-sans-face",
+  display: "swap",
+});
+
+const mono = IBM_Plex_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  variable: "--font-mono-face",
+  display: "swap",
+});
+
+const display = Instrument_Serif({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-display-face",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: "Echo — music similarity, with the evidence",
@@ -14,39 +33,30 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${sans.variable} ${mono.variable}`}>
-      <body className="min-h-dvh">
+    <html lang="en" className={`${sans.variable} ${mono.variable} ${display.variable}`}>
+      <body className="flex min-h-dvh flex-col">
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-background focus:px-3 focus:py-2"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:bg-background focus:px-3 focus:py-2"
         >
           Skip to content
         </a>
-        <header className="glass-panel sticky top-0 z-30">
-          <div className="mx-auto flex h-14 max-w-6xl items-center gap-6 px-4 sm:px-6">
-            <Link href="/" className="flex items-center gap-2" aria-label="Echo, all cases">
+        <header className="sticky top-0 z-30 bg-background">
+          <div className="shell flex h-14 items-stretch border-b border-line">
+            <Link href="/" className="mr-6 flex items-center gap-2.5" aria-label="Echo, all cases">
               <Logo />
-              <span className="text-[17px] font-semibold tracking-tight">Echo</span>
+              <span className="font-display text-[1.35rem] leading-none tracking-tight">Echo</span>
             </Link>
-            <nav className="flex items-center gap-1 text-sm" aria-label="Main">
-              <Link href="/" className="rounded-md px-2.5 py-1.5 text-muted-foreground hover:bg-hover hover:text-foreground">
-                Cases
-              </Link>
-              <Link href="/new" className="rounded-md px-2.5 py-1.5 text-muted-foreground hover:bg-hover hover:text-foreground">
-                New comparison
-              </Link>
-            </nav>
-            <span className="glass-control ml-auto hidden rounded-full px-2.5 py-1 font-mono text-[11px] uppercase tracking-wider text-muted-foreground sm:inline">
-              Concept · mock data
-            </span>
+            <Nav />
+            <p className="ml-auto hidden items-center font-mono text-[12px] text-muted sm:flex">Mock data</p>
           </div>
         </header>
-        <main id="main" className="mx-auto max-w-6xl px-4 pb-24 pt-8 sm:px-6">
+        <main id="main" className="flex-1">
           {children}
         </main>
-        <footer className="border-t border-border">
-          <div className="mx-auto flex max-w-6xl flex-col gap-1 px-4 py-6 text-xs text-muted-foreground sm:flex-row sm:justify-between sm:px-6">
-            <span>Echo v0.2 · a design-engineering concept by Denys Sergushkin. Material after Solid Glass.</span>
+        <footer className="border-t border-line">
+          <div className="shell flex flex-col gap-1 py-5 text-[13px] text-muted sm:flex-row sm:justify-between">
+            <span>Echo, a design-engineering concept by Denys Sergushkin.</span>
             <span>All tracks, people and numbers are fictional. Not affiliated with any collecting society.</span>
           </div>
         </footer>
@@ -56,16 +66,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 }
 
 function Logo() {
-  // A sound and its echo: the reference bar, then the same shape repeated, fainter.
   return (
-    <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
-      <rect x="1" y="1" width="22" height="22" rx="6.5" fill="var(--card)" stroke="var(--border-strong)" />
-      {[7, 5, 9].map((h, i) => (
-        <rect key={`a${i}`} x={5 + i * 2.4} y={12 - h / 2} width="1.5" height={h} rx="0.75" fill="var(--track-a)" />
-      ))}
-      {[7, 5, 9].map((h, i) => (
-        <rect key={`b${i}`} x={13 + i * 2.4} y={12 - (h * 0.7) / 2} width="1.5" height={h * 0.7} rx="0.75" fill="var(--track-b)" opacity="0.75" />
-      ))}
+    <svg width="20" height="18" viewBox="0 0 20 18" aria-hidden="true" className="text-foreground">
+      <path d="M1 16V7M4 16V3M7 16V9" fill="none" stroke="currentColor" strokeWidth="1.25" />
+      <path d="M12 16V10M15 16V6M18 16V11" fill="none" stroke="currentColor" strokeWidth="1.25" opacity="0.4" />
     </svg>
   );
 }

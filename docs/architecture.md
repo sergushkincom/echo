@@ -12,7 +12,7 @@ components/
   segment-detail.tsx     Segment header, dimension meters, prior art, evidence
   piano-roll.tsx         Note-by-note overlay + Web Audio melody player
   decision-bar.tsx       Decide → preview effect → confirm → undo
-  state-badge.tsx        Named state = icon + word + colour
+  state-badge.tsx        Named state = icon + word (amber only for a strong match)
 lib/
   types.ts               Domain model (Case, Track, Segment, Note, Evidence)
   mock.ts                Fictional cases

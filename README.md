@@ -8,6 +8,8 @@ Echo is a concept prototype for music similarity cases: compare a registered wor
 
 ![Similarity report](docs/screenshots/report.png)
 
+![Choosing a passage](docs/screenshots/report.gif)
+
 **Why "Echo".** In the Greek myth, Echo is the nymph who can only repeat the words of others. A track that only repeats someone else's melody is what this tool listens for, and the report shows exactly which part came back.
 
 > v0.2 is a designed front end on mock data. Every track, artist, person and number in it is fictional. No audio is analysed and nothing leaves the browser. Not affiliated with any collecting society.
@@ -44,14 +46,14 @@ Fingerprinting and content ID (Audible Magic, BMAT, ACRCloud, Pex, YouTube Conte
 - **Linked waveforms, own time scales.** Ribbons connect a range in the reference to its partner in the query, so offsets are visible at a glance.
 - **Evidence you can hear.** The player synthesises the transcribed notes, so the evidence can be played without shipping any recording.
 - **The person decides.** Signals such as "possibly AI-generated" are context, never the verdict. Every decision previews its effect and can be undone.
-- **Material: Solid Glass.** Every surface is a thick pane of smoky glass, finished only at its edge (a line of light on top, a hairline, a shadow below), on a neutral grey page. It reads like precise studio hardware, which suits a forensic audio tool, and it leaves colour free to mean evidence: the only hues are the two tracks and the three match states.
-- **Colour is never the only signal.** Reference = blue, query = orange (safe for common colour-blindness); states always carry an icon and a word. WCAG AA contrast in light and dark.
+- **A studio report, not a dashboard.** Near-black page, hairline rules, a serif verdict, mono clocks. Amber marks a match and nothing else. The two tracks are told apart by position, and by a solid edge against a dashed one.
+- **Colour is never the only signal.** Each state has an icon and a word. Text is WCAG AA on the dark ground.
 
 More in [docs/design-system.md](docs/design-system.md) and [docs/product.md](docs/product.md).
 
 ## Stack
 
-Next.js 16 (App Router, static export of every case), React 19, TypeScript, Tailwind CSS 4 with token variables (Solid Glass material), lucide icons, Web Audio for the melody player. Deployed on Vercel. Architecture: [docs/architecture.md](docs/architecture.md).
+Next.js 16 (App Router, static export of every case), React 19, TypeScript, Tailwind CSS 4, Instrument Serif and IBM Plex, lucide icons, Web Audio for the melody player. Deployed on Vercel. Architecture: [docs/architecture.md](docs/architecture.md).
 
 ```bash
 npm install
@@ -63,7 +65,7 @@ npm run lint
 ## Roadmap
 
 - **v0.1 — Design freeze.** Core flow on mock data: cases, new comparison, report, decision.
-- **v0.2 — Echo (this release).** Renamed from Symphony; restyled in the Solid Glass material, light and dark.
+- **v0.2 — Echo (this release).** Renamed from Symphony. The report is a dark studio page: serif verdict, mono clocks, one amber for matches.
 - **v0.3 — Real input.** Decode an uploaded file in the browser (Web Audio), draw its real waveform; import a MIDI or MusicXML excerpt as a transcription.
 - **v0.4 — First engine.** Server route that aligns two melodies (interval and rhythm sequences, transposition-invariant) and returns segments in the same shape as `lib/types.ts`.
 - **v0.5 — Evidence pack.** Export a case as PDF: verdict, segments, notation, prior art, decision log.
@@ -76,5 +78,5 @@ Code: [MIT](LICENSE). No third-party audio is included.
 
 ## Credits
 
-- **[Solid Glass](https://github.com/deeplethe/solid-glass)** by DeepLethe (MIT, © 2026 DeepLethe): the material. Token values and the pane, control, state, primary, field and groove rules in `app/globals.css` are adapted from its `src/solid-glass.css`. See [docs/design-system.md](docs/design-system.md) for what was taken and what changed.
-- Fonts: Geist and Geist Mono (SIL Open Font License).
+- Fonts, SIL Open Font License, via `next/font`: Instrument Serif, IBM Plex Sans, IBM Plex Mono. The same three faces are set on [agentic-ui](https://github.com/sergushkincom/agentic-ui); Echo takes the pairing, not the CSS.
+- An earlier pass used [Solid Glass](https://github.com/deeplethe/solid-glass) (MIT). It is no longer in the stylesheet. See [docs/design-system.md](docs/design-system.md).
