@@ -234,6 +234,21 @@ body {
   animation: step-fill 640ms linear forwards;
 }
 
+@keyframes wave-in {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* The file's waveform draws across after a decode, the same left-to-right move as the analysis rule. */
+.wave-in {
+  transform-origin: left center;
+  animation: wave-in 420ms ease-out;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .step-fill {
     animation: none;

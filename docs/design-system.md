@@ -47,7 +47,7 @@ Waveforms are centre-out hairlines. Amber samples are matches, a bracket is the 
 
 ## Motion
 
-Hover changes colour in 160ms, ease-out. The analysis step draws a 1px rule across its label while it runs. `prefers-reduced-motion` drops that rule to its finished state and removes transitions. Nothing animates on load.
+Hover changes colour in 160ms, ease-out. The analysis step draws a 1px rule across its label while it runs. After a file decodes, its waveform draws in from the left over 420ms. `prefers-reduced-motion` drops both to their finished state and removes transitions. Nothing animates on load.
 
 ## Earlier material
 

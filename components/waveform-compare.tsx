@@ -3,15 +3,13 @@
 import { useMemo } from "react";
 import { formatClock } from "@/lib/format";
 import type { Segment, Track } from "@/lib/types";
-import { waveformPeaks } from "@/lib/waveform";
+import { WAVE_BARS, clipToDuration, waveformPeaks } from "@/lib/waveform";
 
 const W = 1000;
 const ROW = 72;
 const AXIS = 18;
 const GAP = 56;
 const H = ROW * 2 + AXIS * 2 + GAP;
-const BARS = 180;
-
 /** Stable to 0.01px so server HTML and the client match. */
 function px(value: number) {
   return Math.round(value * 100) / 100;
@@ -23,6 +21,11 @@ type Props = {
   segments: Segment[];
   selectedId: string;
   onSelect: (id: string) => void;
+  /**
+   * Real peaks for the query. The lower row is that file.
+   * Amber on it is the sample passage, placed on the file's own clock.
+   */
+  queryPeaks?: number[];
 };
 
 /**
@@ -30,17 +33,30 @@ type Props = {
  * A bracket marks the passage you are reading. Ribbons are hairlines, so the offset stays measurable.
  * The SVG is decorative; the clickable areas are real buttons laid over it.
  */
-export function WaveformCompare({ reference, query, segments, selectedId, onSelect }: Props) {
-  const peaksA = useMemo(() => waveformPeaks(reference.seed, BARS), [reference.seed]);
-  const peaksB = useMemo(() => waveformPeaks(query.seed, BARS), [query.seed]);
+export function WaveformCompare({ reference, query, segments, selectedId, onSelect, queryPeaks }: Props) {
+  const fromFile = Boolean(queryPeaks && queryPeaks.length > 1);
+  const peaksA = useMemo(() => waveformPeaks(reference.seed, WAVE_BARS), [reference.seed]);
+  const peaksB = useMemo(
+    () => (queryPeaks && queryPeaks.length > 1 ? queryPeaks : waveformPeaks(query.seed, WAVE_BARS)),
+    [query.seed, queryPeaks],
+  );
+  const querySegments = useMemo(() => {
+    if (!fromFile) return segments;
+    const placed: Segment[] = [];
+    for (const segment of segments) {
+      const span = clipToDuration(segment.b, query.durationSec);
+      if (span) placed.push({ ...segment, b: span });
+    }
+    return placed;
+  }, [fromFile, query.durationSec, segments]);
 
-  const xa = (sec: number) => (sec / reference.durationSec) * W;
-  const xb = (sec: number) => (sec / query.durationSec) * W;
+  const xa = (sec: number) => (reference.durationSec > 0 ? (sec / reference.durationSec) * W : 0);
+  const xb = (sec: number) => (query.durationSec > 0 ? (sec / query.durationSec) * W : 0);
 
-  const inRange = (sec: number, side: "a" | "b") =>
-    segments.find((segment) => sec >= segment[side][0] && sec <= segment[side][1]);
+  const inRange = (sec: number, side: "a" | "b", source: Segment[]) =>
+    source.find((segment) => sec >= segment[side][0] && sec <= segment[side][1]);
 
-  const ordered = [...segments].sort((first, second) => (first.id === selectedId ? 1 : second.id === selectedId ? -1 : 0));
+  const ordered = [...querySegments].sort((first, second) => (first.id === selectedId ? 1 : second.id === selectedId ? -1 : 0));
   const rowB = ROW + AXIS + GAP;
   const rowApct = 0;
   const rowBpct = (rowB / H) * 100;
@@ -51,6 +67,11 @@ export function WaveformCompare({ reference, query, segments, selectedId, onSele
       <p className="sr-only">
         Waveform of {reference.title} above {query.title}. Amber marks a matched passage. Choose a passage from the list
         below.
+        {fromFile
+          ? querySegments.length
+            ? " The lower waveform is a file decoded in this browser. Amber on it marks the sample passages at those times."
+            : " The lower waveform is a file decoded in this browser. It ends before the sample passages, so that row has no amber."
+          : ""}
       </p>
       <TrackRowLabel track={reference} side="a" />
       <div className="relative mt-2">
@@ -58,10 +79,29 @@ export function WaveformCompare({ reference, query, segments, selectedId, onSele
           {segments.map((segment) => {
             const selected = segment.id === selectedId;
             return (
-              <g key={`wash-${segment.id}`}>
-                <rect x={px(xa(segment.a[0]))} y={0} width={px(Math.max(xa(segment.a[1]) - xa(segment.a[0]), 1))} height={ROW} fill="var(--mark)" opacity={selected ? 0.16 : 0.07} />
-                <rect x={px(xb(segment.b[0]))} y={rowB} width={px(Math.max(xb(segment.b[1]) - xb(segment.b[0]), 1))} height={ROW} fill="var(--mark)" opacity={selected ? 0.16 : 0.07} />
-              </g>
+              <rect
+                key={`wash-a-${segment.id}`}
+                x={px(xa(segment.a[0]))}
+                y={0}
+                width={px(Math.max(xa(segment.a[1]) - xa(segment.a[0]), 1))}
+                height={ROW}
+                fill="var(--mark)"
+                opacity={selected ? 0.16 : 0.07}
+              />
+            );
+          })}
+          {querySegments.map((segment) => {
+            const selected = segment.id === selectedId;
+            return (
+              <rect
+                key={`wash-b-${segment.id}`}
+                x={px(xb(segment.b[0]))}
+                y={rowB}
+                width={px(Math.max(xb(segment.b[1]) - xb(segment.b[0]), 1))}
+                height={ROW}
+                fill="var(--mark)"
+                opacity={selected ? 0.16 : 0.07}
+              />
             );
           })}
 
@@ -88,16 +128,18 @@ export function WaveformCompare({ reference, query, segments, selectedId, onSele
 
           <AxisTicks y={ROW} duration={reference.durationSec} />
           <AxisTicks y={rowB + ROW} duration={query.durationSec} />
-          <Bars peaks={peaksA} y={0} duration={reference.durationSec} hit={(sec) => inRange(sec, "a")} selectedId={selectedId} />
-          <Bars peaks={peaksB} y={rowB} duration={query.durationSec} hit={(sec) => inRange(sec, "b")} selectedId={selectedId} />
+          <Bars peaks={peaksA} y={0} duration={reference.durationSec} hit={(sec) => inRange(sec, "a", segments)} selectedId={selectedId} />
+          <Bars peaks={peaksB} y={rowB} duration={query.durationSec} hit={(sec) => inRange(sec, "b", querySegments)} selectedId={selectedId} />
 
           {segments
             .filter((segment) => segment.id === selectedId)
             .map((segment) => (
-              <g key={`bracket-${segment.id}`}>
-                <Bracket x1={xa(segment.a[0])} x2={xa(segment.a[1])} y={0} h={ROW} />
-                <Bracket x1={xb(segment.b[0])} x2={xb(segment.b[1])} y={rowB} h={ROW} />
-              </g>
+              <Bracket key={`bracket-a-${segment.id}`} x1={xa(segment.a[0])} x2={xa(segment.a[1])} y={0} h={ROW} />
+            ))}
+          {querySegments
+            .filter((segment) => segment.id === selectedId)
+            .map((segment) => (
+              <Bracket key={`bracket-b-${segment.id}`} x1={xb(segment.b[0])} x2={xb(segment.b[1])} y={rowB} h={ROW} />
             ))}
         </svg>
 
@@ -116,7 +158,7 @@ export function WaveformCompare({ reference, query, segments, selectedId, onSele
             side="reference"
           />
         ))}
-        {segments.map((segment) => (
+        {querySegments.map((segment) => (
           <SegmentHit
             key={`b-${segment.id}`}
             segment={segment}
@@ -141,6 +183,13 @@ export function WaveformCompare({ reference, query, segments, selectedId, onSele
           <span aria-hidden className="inline-block h-2.5 w-3 border border-mark" /> Selected
         </span>
         <span>Reference above, query below. Each track keeps its own clock.</span>
+        {fromFile ? (
+          <span>
+            {querySegments.length
+              ? "The lower picture is your file. Amber on it marks the sample passages, on your file's clock."
+              : "The lower picture is your file. It ends before the sample passages, so that row has no amber."}
+          </span>
+        ) : null}
       </figcaption>
     </figure>
   );
