@@ -8,9 +8,13 @@ import { Folio } from "@/components/folio";
 import { SegmentDetail } from "@/components/segment-detail";
 import { StateBadge } from "@/components/state-badge";
 import { WaveformCompare } from "@/components/waveform-compare";
+import { fileTitle } from "@/lib/files";
 import { formatClock, formatDate, formatSpan } from "@/lib/format";
+import { clearIntakePart } from "@/lib/intake";
 import { STATE_HINT, STATUS_LABEL } from "@/lib/states";
 import type { Case, MatchState, Track } from "@/lib/types";
+import { useIntake } from "@/lib/use-intake";
+import { clipToDuration } from "@/lib/waveform";
 
 const STATE_WORD: Record<MatchState, string> = {
   strong: "text-mark",
@@ -20,11 +24,27 @@ const STATE_WORD: Record<MatchState, string> = {
 
 export function CaseReport({ data }: { data: Case }) {
   const [selectedId, setSelectedId] = useState(data.segments[0].id);
+  const stored = useIntake();
+  const local = stored?.caseId === data.id ? stored : null;
+  const queryTrack: Track = local?.audio
+    ? {
+        ...data.query,
+        title: fileTitle(local.audio.name),
+        artist: "Local file",
+        durationSec: local.audio.durationSec,
+        source: "Upload",
+        key: "—",
+        bpm: 0,
+        signal: undefined,
+      }
+    : data.query;
   const index = data.segments.findIndex((segment) => segment.id === selectedId);
   const segment = data.segments[index];
   const matchedSec = data.segments.reduce((sum, item) => sum + (item.b[1] - item.b[0]), 0);
   const coverage = Math.round((matchedSec / data.query.durationSec) * 100);
   const strong = data.segments.filter((item) => item.state === "strong").length;
+  const fileDuration = local?.audio?.durationSec ?? 0;
+  const passagesOnFile = Boolean(local?.audio && data.segments.some((segment) => clipToDuration(segment.b, fileDuration)));
 
   return (
     <div>
@@ -45,13 +65,26 @@ export function CaseReport({ data }: { data: Case }) {
 
             <div className="mt-14 border-t border-line pt-10">
               <Folio n="02" title="Waveforms" titleId="waveforms">
+                {local?.audio ? (
+                  <div className="mt-3 flex flex-wrap items-baseline gap-x-4 gap-y-2">
+                    <p className="max-w-[62ch] text-sm text-muted">
+                      {passagesOnFile
+                        ? `The lower waveform is ${local.audio.name}, decoded in this browser. Amber marks the sample passages on its clock.`
+                        : `The lower waveform is ${local.audio.name}, decoded in this browser. It ends before the sample passages, so that row has no amber.`}
+                    </p>
+                    <button type="button" onClick={() => clearIntakePart(data.id, "audio")} className="text-sm underline underline-offset-4">
+                      Use the sample waveform
+                    </button>
+                  </div>
+                ) : null}
                 <div className="mt-6">
                   <WaveformCompare
                     reference={data.reference}
-                    query={data.query}
+                    query={queryTrack}
                     segments={data.segments}
                     selectedId={selectedId}
                     onSelect={setSelectedId}
+                    queryPeaks={local?.audio?.peaks}
                   />
                 </div>
               </Folio>
@@ -109,7 +142,19 @@ export function CaseReport({ data }: { data: Case }) {
                   </ul>
                 </nav>
 
-                <SegmentDetail segment={segment} index={index} count={data.segments.length} bpm={data.reference.bpm} />
+                <SegmentDetail
+                  segment={segment}
+                  index={index}
+                  count={data.segments.length}
+                  bpm={data.reference.bpm}
+                  queryNotes={local?.score?.notes}
+                  queryNoteName={local?.score?.name}
+                />
+                {local?.score ? (
+                  <button type="button" onClick={() => clearIntakePart(data.id, "score")} className="mt-4 text-sm underline underline-offset-4">
+                    Use the sample melody
+                  </button>
+                ) : null}
               </Folio>
             </div>
           </div>
@@ -125,12 +170,12 @@ export function CaseReport({ data }: { data: Case }) {
 
             <div className="mt-8 space-y-6">
               <TrackBlock track={data.reference} side="a" />
-              <TrackBlock track={data.query} side="b" />
+              <TrackBlock track={queryTrack} side="b" />
             </div>
 
             <dl className="mt-8 border-t border-line text-sm">
               <Fact label="Segments" value={String(data.segments.length)} />
-              <Fact label="Query matched" value={`${coverage}%`} />
+              <Fact label={local?.audio ? "Sample matched" : "Query matched"} value={`${coverage}%`} />
               <Fact label="Strong" value={String(strong)} mark={strong > 0} />
             </dl>
           </aside>
@@ -152,19 +197,20 @@ function Fact({ label, value, mark = false }: { label: string; value: string; ma
 }
 
 function TrackBlock({ track, side }: { track: Track; side: "a" | "b" }) {
+  const local = track.artist === "Local file";
   return (
     <div className={clsx("border-l pl-3", side === "a" ? "border-foreground" : "border-dashed border-line-strong")}>
       <p className="font-mono text-[12px] text-muted">{side === "a" ? "Reference" : "Query"}</p>
-      <p className="mt-1 text-[15px]">{track.title}</p>
-      <p className="text-sm text-muted">
-        {track.artist}, {track.year}
+      <p className="mt-1 truncate text-[15px]" title={track.title}>
+        {track.title}
       </p>
+      <p className="text-sm text-muted">{local ? "Local file" : `${track.artist}, ${track.year}`}</p>
       <p className="mt-2 flex flex-wrap gap-x-3 font-mono text-[13px] tabular-nums text-muted">
-        <span>{track.key}</span>
-        <span>{track.bpm} BPM</span>
+        <span>{local ? "Key unknown" : track.key}</span>
+        <span>{local ? "Tempo unknown" : `${track.bpm} BPM`}</span>
         <span>{formatClock(track.durationSec)}</span>
       </p>
-      <p className="mt-1 text-[13px] text-muted">{track.source}</p>
+      <p className="mt-1 text-[13px] text-muted">{local ? "Read in this browser" : track.source}</p>
       {track.signal ? <p className="mt-3 border-t border-line pt-3 text-sm leading-relaxed text-muted">{track.signal}</p> : null}
     </div>
   );

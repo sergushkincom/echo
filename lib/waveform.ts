@@ -13,7 +13,19 @@ function mulberry32(seed: number) {
   };
 }
 
-export function waveformPeaks(seed: number, bars = 180): number[] {
+/** Bars in the report waveform. A decoded file is reduced to the same count. */
+export const WAVE_BARS = 180;
+
+/** The part of a sample passage that sits inside a file. Null when it misses. */
+export function clipToDuration(range: [number, number], duration: number): [number, number] | null {
+  if (!(duration > 0)) return null;
+  const start = Math.max(0, Math.min(range[0], duration));
+  const end = Math.max(0, Math.min(range[1], duration));
+  if (end - start < 0.05) return null;
+  return [start, end];
+}
+
+export function waveformPeaks(seed: number, bars = WAVE_BARS): number[] {
   const rand = mulberry32(seed);
   const peaks: number[] = [];
   for (let i = 0; i < bars; i++) {

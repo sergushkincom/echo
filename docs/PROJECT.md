@@ -1,13 +1,19 @@
 # Project
 
-Echo is a concept prototype for a music similarity report. It compares two fictional tracks and shows the matched passages, the evidence and a verdict a person can accept or set aside. Nothing is analysed and nothing leaves the browser.
+Echo is a concept prototype for a music similarity report. It compares two tracks and shows the matched passages, the evidence and a verdict a person can accept or set aside.
 
 ## Done
 
-- Cases, a new comparison (simulated steps), the report and a decision that previews its effect and can be undone.
-- Mock data only, in `lib/mock.ts`. The shape a future engine would return is `lib/types.ts`.
-- The report is a dark studio page: near-black ground, Instrument Serif and IBM Plex, hairline rules, one amber used only where something matches. The product behaviour and the mock data did not change with that restyle.
+- Cases, a new comparison, the report and a decision that previews its effect and can be undone.
+- A person can add an audio file on a new comparison. The browser decodes it with the Web Audio API and draws that waveform on the report, in place of the sample waveform. A MIDI or MusicXML excerpt can be imported as the query melody. The bytes stay in the browser.
+- With no file, the report is the fictional sample case. The verdict and the passages are still that sample: alignment of an uploaded file is the next step.
+- Mock cases live in `lib/mock.ts`. The shape a future engine would return is `lib/types.ts`.
+- The report is a dark studio page: near-black ground, Instrument Serif and IBM Plex, hairline rules, one amber used only where something matches.
+
+## Next
+
+v0.4, a first engine: align two melodies (interval and rhythm, transposition-invariant) and return segments in the `lib/types.ts` shape. Then the amber on an uploaded file can be a result for that file.
 
 ## Not in this prototype
 
-Real audio, accounts, saving a decision, export. The README roadmap lists those.
+Accounts, saving a decision, export, and any upload to a server. The README roadmap lists the rest.

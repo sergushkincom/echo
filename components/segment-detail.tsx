@@ -1,10 +1,28 @@
 import { PianoRoll } from "@/components/piano-roll";
 import { StateBadge } from "@/components/state-badge";
 import { formatSemitones, formatSpan, formatTempo } from "@/lib/format";
+import { excerptNotes } from "@/lib/notes";
 import { DIMENSIONS } from "@/lib/states";
-import type { Segment } from "@/lib/types";
+import type { Note, Segment } from "@/lib/types";
 
-export function SegmentDetail({ segment, index, count, bpm }: { segment: Segment; index: number; count: number; bpm: number }) {
+export function SegmentDetail({
+  segment,
+  index,
+  count,
+  bpm,
+  queryNotes,
+  queryNoteName,
+}: {
+  segment: Segment;
+  index: number;
+  count: number;
+  bpm: number;
+  queryNotes?: Note[] | null;
+  queryNoteName?: string | null;
+}) {
+  const excerpt = queryNotes?.length ? excerptNotes(queryNotes) : null;
+  const imported = Boolean(excerpt?.notes.length);
+  const roll = imported && excerpt ? { ...segment, notesB: excerpt.notes } : segment;
   return (
     <article aria-labelledby="segment-title" className="mt-8 border-t border-line pt-6">
       <div className="flex flex-wrap items-baseline justify-between gap-3">
@@ -28,7 +46,14 @@ export function SegmentDetail({ segment, index, count, bpm }: { segment: Segment
 
       <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1.45fr)_minmax(15rem,0.8fr)] lg:gap-0">
         <div className="lg:pr-8">
-          <PianoRoll segment={segment} bpm={bpm} />
+          {imported && queryNoteName ? (
+            <p className="mb-4 max-w-[62ch] text-sm text-muted">
+              Query melody from {queryNoteName}, read in this browser.
+              {excerpt?.trimmed ? " The roll shows the first 16 beats." : " The roll shows the whole excerpt."} The reference
+              melody is the sample.
+            </p>
+          ) : null}
+          <PianoRoll segment={roll} bpm={bpm} imported={imported} />
         </div>
         <section aria-labelledby="dims" className="lg:border-l lg:border-line lg:pl-8">
           <h3 id="dims" className="type-subhead">

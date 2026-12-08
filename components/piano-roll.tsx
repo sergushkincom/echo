@@ -13,9 +13,9 @@ type Voice = "a" | "b" | "both";
  * With "Remove key shift" on, the query is moved back into the reference key, so matching notes sit on top of each other
  * and the differences stand out (dashed outline).
  */
-export function PianoRoll({ segment, bpm }: { segment: Segment; bpm: number }) {
+export function PianoRoll({ segment, bpm, imported = false }: { segment: Segment; bpm: number; imported?: boolean }) {
   const [aligned, setAligned] = useState(true);
-  const shift = aligned ? -segment.transposition : 0;
+  const shift = imported ? 0 : aligned ? -segment.transposition : 0;
   const notesB = segment.notesB.map((note) => ({ ...note, p: note.p + shift }));
   const all = [...segment.notesA, ...notesB];
   const low = Math.min(...all.map((note) => note.p)) - 1;
@@ -40,23 +40,33 @@ export function PianoRoll({ segment, bpm }: { segment: Segment; bpm: number }) {
       <div className="mb-3 flex flex-wrap items-baseline gap-x-4 gap-y-2">
         <h3 className="type-subhead">Melody, note by note</h3>
         <span className="font-mono text-[13px] tabular-nums text-muted">
-          {aligned ? `${matched} of ${segment.notesA.length} notes coincide` : `query at ${formatSemitones(segment.transposition)}`}
+          {imported || aligned
+            ? `${matched} of ${segment.notesA.length} notes coincide`
+            : `query at ${formatSemitones(segment.transposition)}`}
         </span>
-        <label className="ml-auto inline-flex cursor-pointer items-center gap-2 text-[13px] text-muted">
-          <input
-            type="checkbox"
-            checked={aligned}
-            onChange={(event) => setAligned(event.target.checked)}
-            className="size-3.5 accent-[var(--ink)]"
-          />
-          Remove key shift ({formatSemitones(segment.transposition)})
-        </label>
+        {imported ? (
+          <span className="ml-auto text-[13px] text-muted">Imported pitches, unmoved</span>
+        ) : (
+          <label className="ml-auto inline-flex cursor-pointer items-center gap-2 text-[13px] text-muted">
+            <input
+              type="checkbox"
+              checked={aligned}
+              onChange={(event) => setAligned(event.target.checked)}
+              className="size-3.5 accent-[var(--ink)]"
+            />
+            Remove key shift ({formatSemitones(segment.transposition)})
+          </label>
+        )}
       </div>
       <svg
         viewBox={`0 0 ${VW} ${VH}`}
         className="well h-auto w-full"
         role="img"
-        aria-label={`Piano roll. Reference notes are solid. Query notes are amber on the lower half when they coincide, and a dashed outline when they differ. ${matched} of ${segment.notesA.length} notes coincide after removing the key shift.`}
+        aria-label={
+          imported
+            ? `Piano roll. Reference notes are the sample, drawn solid. Query notes are the imported transcription. ${matched} of ${segment.notesA.length} notes coincide.`
+            : `Piano roll. Reference notes are solid. Query notes are amber on the lower half when they coincide, and a dashed outline when they differ. ${matched} of ${segment.notesA.length} notes coincide after removing the key shift.`
+        }
       >
         {Array.from({ length: rows }, (_, i) => {
           const pitch = high - i;
@@ -117,7 +127,7 @@ export function PianoRoll({ segment, bpm }: { segment: Segment; bpm: number }) {
         <Legend swatch="ref" text="Reference" />
         <Legend swatch="hit" text="Query, same note" />
         <Legend swatch="diff" text="Query, different note" />
-        <MelodyPlayer segment={segment} bpm={bpm} />
+        <MelodyPlayer segment={segment} bpm={bpm} imported={imported} />
       </div>
     </div>
   );
@@ -144,7 +154,7 @@ function Legend({ swatch, text }: { swatch: "ref" | "hit" | "diff"; text: string
  * Plays the transcribed notes with a simple synth, so the evidence can be heard without shipping any recording.
  * Reference on the left speaker, query on the right.
  */
-function MelodyPlayer({ segment, bpm }: { segment: Segment; bpm: number }) {
+function MelodyPlayer({ segment, bpm, imported }: { segment: Segment; bpm: number; imported: boolean }) {
   const [playing, setPlaying] = useState<Voice | null>(null);
   const ctxRef = useRef<AudioContext | null>(null);
   const timerRef = useRef<number | null>(null);
@@ -180,8 +190,10 @@ function MelodyPlayer({ segment, bpm }: { segment: Segment; bpm: number }) {
         osc.stop(t1 + 0.02);
       }
     };
-    // Play the query at the reference key, so the ear compares shape, not pitch.
-    const queryAligned = segment.notesB.map((note) => ({ ...note, p: note.p - segment.transposition }));
+    // Sample query notes play back in the reference key, so the ear compares shape. An import keeps its own pitches.
+    const queryAligned = imported
+      ? segment.notesB
+      : segment.notesB.map((note) => ({ ...note, p: note.p - segment.transposition }));
     if (voice !== "b") schedule(segment.notesA, voice === "both" ? -0.7 : 0, "triangle");
     if (voice !== "a") schedule(queryAligned, voice === "both" ? 0.7 : 0, "sine");
     const length = Math.max(...[...segment.notesA, ...segment.notesB].map((note) => note.t + note.d)) * beat;
