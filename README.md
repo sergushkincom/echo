@@ -2,7 +2,7 @@
 
 **Is it the same song? Show the notes, then decide.**
 
-**Live demo:** https://echo-similarity.vercel.app
+**Live demo:** https://echo.pages.dev. The earlier build at https://echo-similarity.vercel.app stays up for now.
 
 Echo is a concept prototype for music similarity cases: compare a registered work with a new track and get a report that shows *where* they match, *how* (melody, rhythm, harmony, lyrics, sound), *how common* the matched material is, and *what a person should do next*. The engine suggests; a human decides.
 
@@ -53,7 +53,7 @@ More in [docs/design-system.md](docs/design-system.md) and [docs/product.md](doc
 
 ## Stack
 
-Next.js 16 (App Router, static export of every case), React 19, TypeScript, Tailwind CSS 4, Instrument Serif and IBM Plex, lucide icons, Web Audio for the melody player and for decoding an uploaded file. Deployed on Vercel. Architecture: [docs/architecture.md](docs/architecture.md).
+Next.js 16 (App Router, static export of every case), React 19, TypeScript, Tailwind CSS 4, Instrument Serif and IBM Plex, lucide icons, Web Audio for the melody player and for decoding an uploaded file. Hosted on Cloudflare Pages at https://echo.pages.dev (`npm run build`, output `out`). The old Vercel URL stays up for now. Architecture: [docs/architecture.md](docs/architecture.md).
 
 ```bash
 npm install

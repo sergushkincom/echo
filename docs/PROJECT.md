@@ -2,6 +2,10 @@
 
 Echo is a concept prototype for a music similarity report. It compares two tracks and shows the matched passages, the evidence and a verdict a person can accept or set aside.
 
+## Hosting
+
+Cloudflare Pages at https://echo.pages.dev. Static export only. Build command `npm run build`, output directory `out`. The old Vercel URL stays up for now. No server code.
+
 ## Done
 
 - Cases, a new comparison, the report and a decision that previews its effect and can be undone.
