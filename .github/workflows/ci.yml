@@ -1,0 +1,43 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Static cost guard
+        run: |
+          set -eu
+          if [ ! -f out/index.html ]; then
+            echo "expected a static export at out/index.html"
+            exit 1
+          fi
+          found=""
+          for path in out/functions out/_worker.js functions _worker.js; do
+            if [ -e "$path" ]; then
+              found="$found $path"
+            fi
+          done
+          if [ -n "$found" ]; then
+            echo "Static site only. Refusing Pages Functions or a worker:$found"
+            exit 1
+          fi
+          if ! grep -Eq "output:[[:space:]]*[\"']export[\"']" next.config.ts; then
+            echo "next.config.ts must keep output: 'export'"
+            exit 1
+          fi
+          if ! grep -Eq "dynamicParams[[:space:]]*=[[:space:]]*false" "app/cases/[id]/page.tsx"; then
+            echo "app/cases/[id]/page.tsx must keep dynamicParams = false"
+            exit 1
+          fi

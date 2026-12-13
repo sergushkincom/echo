@@ -1,9 +1,15 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Folio } from "@/components/folio";
 import { StateBadge } from "@/components/state-badge";
 import { formatDate } from "@/lib/format";
 import { CASES } from "@/lib/mock";
 import { STATUS_LABEL } from "@/lib/states";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+  openGraph: { url: "/" },
+};
 
 export default function CasesPage() {
   const open = CASES.filter((item) => item.status === "open");
