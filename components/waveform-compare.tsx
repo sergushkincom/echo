@@ -1,7 +1,10 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useRef } from "react";
+import { Playhead, placePlayhead } from "@/components/playhead";
+import { usePlayhead } from "@/components/playback";
 import { formatClock } from "@/lib/format";
+import { passagePosition } from "@/lib/melody-clock";
 import type { Segment, Track } from "@/lib/types";
 import { WAVE_BARS, clipToDuration, waveformPeaks } from "@/lib/waveform";
 
@@ -58,6 +61,25 @@ export function WaveformCompare({ reference, query, segments, selectedId, onSele
 
   const ordered = [...querySegments].sort((first, second) => (first.id === selectedId ? 1 : second.id === selectedId ? -1 : 0));
   const rowB = ROW + AXIS + GAP;
+  const selected = segments.find((segment) => segment.id === selectedId);
+  const selectedQuery = querySegments.find((segment) => segment.id === selectedId);
+  const headA = useRef<SVGGElement>(null);
+  const headB = useRef<SVGGElement>(null);
+
+  usePlayhead((clock) => {
+    const on = Boolean(clock && clock.segmentId === selectedId && clock.beat >= 0 && selected);
+    if (!on || !clock || !selected) {
+      placePlayhead(headA.current, 0, false);
+      placePlayhead(headB.current, 0, false);
+      return;
+    }
+    placePlayhead(headA.current, xa(passagePosition(selected.a[0], selected.a[1], clock.progress)), true);
+    if (selectedQuery) {
+      placePlayhead(headB.current, xb(passagePosition(selectedQuery.b[0], selectedQuery.b[1], clock.progress)), true);
+    } else {
+      placePlayhead(headB.current, 0, false);
+    }
+  });
   const rowApct = 0;
   const rowBpct = (rowB / H) * 100;
   const rowPct = (ROW / H) * 100;
@@ -141,6 +163,8 @@ export function WaveformCompare({ reference, query, segments, selectedId, onSele
             .map((segment) => (
               <Bracket key={`bracket-b-${segment.id}`} x1={xb(segment.b[0])} x2={xb(segment.b[1])} y={rowB} h={ROW} />
             ))}
+          <Playhead y1={0} y2={ROW} headRef={headA} />
+          <Playhead y1={rowB} y2={rowB + ROW} headRef={headB} />
         </svg>
 
         <AxisLabels duration={reference.durationSec} top={(ROW / H) * 100} />
