@@ -249,10 +249,39 @@ body {
   animation: wave-in 420ms ease-out;
 }
 
+.playhead {
+  pointer-events: none;
+}
+
+/*
+ * A lit note is the clock, not a fade. The synth attack is 15ms;
+ * a colour tween would leave the eye behind the sound.
+ */
+.roll-note[data-on="true"] {
+  opacity: 1;
+  fill: #fff8ee;
+  stroke: #fff8ee;
+}
+
+.roll-note[data-hit="true"][data-on="true"] {
+  fill: #f6d48c;
+  stroke: #f6d48c;
+}
+
+.roll-note[data-miss="true"][data-on="true"] {
+  fill: #efeae0;
+  stroke: var(--ink);
+  stroke-dasharray: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .step-fill {
     animation: none;
     transform: none;
+  }
+
+  .playhead {
+    display: none;
   }
 
   *,

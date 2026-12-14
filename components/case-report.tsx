@@ -2,8 +2,9 @@
 
 import clsx from "clsx";
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { DecisionBar } from "@/components/decision-bar";
+import { PlaybackProvider, usePlayback } from "@/components/playback";
 import { Folio } from "@/components/folio";
 import { SegmentDetail } from "@/components/segment-detail";
 import { StateBadge } from "@/components/state-badge";
@@ -23,7 +24,22 @@ const STATE_WORD: Record<MatchState, string> = {
 };
 
 export function CaseReport({ data }: { data: Case }) {
+  return (
+    <PlaybackProvider>
+      <CaseReportView key={data.id} data={data} />
+    </PlaybackProvider>
+  );
+}
+
+function CaseReportView({ data }: { data: Case }) {
   const [selectedId, setSelectedId] = useState(data.segments[0].id);
+  const { stop } = usePlayback();
+  const selectedRef = useRef(selectedId);
+  const selectSegment = (id: string) => {
+    if (id !== selectedRef.current) stop();
+    selectedRef.current = id;
+    setSelectedId(id);
+  };
   const stored = useIntake();
   const local = stored?.caseId === data.id ? stored : null;
   const queryTrack: Track = local?.audio
@@ -72,7 +88,14 @@ export function CaseReport({ data }: { data: Case }) {
                         ? `The lower waveform is ${local.audio.name}, decoded in this browser. Amber marks the sample passages on its clock.`
                         : `The lower waveform is ${local.audio.name}, decoded in this browser. It ends before the sample passages, so that row has no amber.`}
                     </p>
-                    <button type="button" onClick={() => clearIntakePart(data.id, "audio")} className="text-sm underline underline-offset-4">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        stop();
+                        clearIntakePart(data.id, "audio");
+                      }}
+                      className="text-sm underline underline-offset-4"
+                    >
                       Use the sample waveform
                     </button>
                   </div>
@@ -83,7 +106,7 @@ export function CaseReport({ data }: { data: Case }) {
                     query={queryTrack}
                     segments={data.segments}
                     selectedId={selectedId}
-                    onSelect={setSelectedId}
+                    onSelect={selectSegment}
                     queryPeaks={local?.audio?.peaks}
                   />
                 </div>
@@ -110,7 +133,7 @@ export function CaseReport({ data }: { data: Case }) {
                         <li key={item.id} className="border-b border-line">
                           <button
                             type="button"
-                            onClick={() => setSelectedId(item.id)}
+                            onClick={() => selectSegment(item.id)}
                             aria-current={selected ? "true" : undefined}
                             className={clsx(
                               "grid w-full grid-cols-[1.75rem_minmax(0,1fr)] gap-x-3 py-3 text-left transition-colors duration-150 ease-out hover:bg-hover md:grid-cols-[1.75rem_minmax(0,1fr)_7.75rem_7.75rem_9.5rem]",
@@ -151,7 +174,14 @@ export function CaseReport({ data }: { data: Case }) {
                   queryNoteName={local?.score?.name}
                 />
                 {local?.score ? (
-                  <button type="button" onClick={() => clearIntakePart(data.id, "score")} className="mt-4 text-sm underline underline-offset-4">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      stop();
+                      clearIntakePart(data.id, "score");
+                    }}
+                    className="mt-4 text-sm underline underline-offset-4"
+                  >
                     Use the sample melody
                   </button>
                 ) : null}

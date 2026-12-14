@@ -3,10 +3,11 @@
 import clsx from "clsx";
 import { Pause, Play } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { noteIsSounding, voiceIncludes } from "@/lib/melody-clock";
 import { formatSemitones, noteName } from "@/lib/format";
 import type { Note, Segment } from "@/lib/types";
-
-type Voice = "a" | "b" | "both";
+import { Playhead, placePlayhead } from "@/components/playhead";
+import { usePlayhead, usePlayback, type PlayheadClock, type Voice } from "@/components/playback";
 
 /**
  * Melody evidence: both transcriptions on one grid.
@@ -35,6 +36,15 @@ export function PianoRoll({ segment, bpm, imported = false }: { segment: Segment
   const aKeys = new Set(segment.notesA.map(matchKey));
   const matched = notesB.filter((note) => aKeys.has(matchKey(note))).length;
 
+  const svgRef = useRef<SVGSVGElement>(null);
+  const headRef = useRef<SVGGElement>(null);
+
+  usePlayhead((clock) => {
+    const playing = Boolean(clock && clock.segmentId === segment.id && clock.beat >= 0);
+    placePlayhead(headRef.current, playing && clock ? x(Math.min(clock.beat, beats)) : x(0), playing);
+    paintSoundingNotes(svgRef.current, playing ? clock : null);
+  });
+
   return (
     <div>
       <div className="mb-3 flex flex-wrap items-baseline gap-x-4 gap-y-2">
@@ -59,6 +69,7 @@ export function PianoRoll({ segment, bpm, imported = false }: { segment: Segment
         )}
       </div>
       <svg
+        ref={svgRef}
         viewBox={`0 0 ${VW} ${VH}`}
         className="well h-auto w-full"
         role="img"
@@ -97,6 +108,10 @@ export function PianoRoll({ segment, bpm, imported = false }: { segment: Segment
         {segment.notesA.map((note, i) => (
           <rect
             key={`a${i}`}
+            className="roll-note"
+            data-sound="a"
+            data-t={note.t}
+            data-d={note.d}
             x={x(note.t) + 1}
             y={y(note.p) + 1}
             width={px(Math.max(1.5, x(note.t + note.d) - x(note.t) - 2))}
@@ -110,6 +125,12 @@ export function PianoRoll({ segment, bpm, imported = false }: { segment: Segment
           return (
             <rect
               key={`b${i}`}
+              className="roll-note"
+              data-sound="b"
+              data-t={note.t}
+              data-d={note.d}
+              data-hit={hit ? "true" : undefined}
+              data-miss={hit ? undefined : "true"}
               x={x(note.t) + 1.5}
               y={px(hit ? y(note.p) + rowH / 2 : y(note.p) + 1.5)}
               width={px(Math.max(1.5, x(note.t + note.d) - x(note.t) - 3))}
@@ -122,6 +143,7 @@ export function PianoRoll({ segment, bpm, imported = false }: { segment: Segment
             />
           );
         })}
+        <Playhead y1={0} y2={VH} headRef={headRef} />
       </svg>
       <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-[13px] text-muted">
         <Legend swatch="ref" text="Reference" />
@@ -131,6 +153,30 @@ export function PianoRoll({ segment, bpm, imported = false }: { segment: Segment
       </div>
     </div>
   );
+}
+
+function paintSoundingNotes(svg: SVGSVGElement | null, clock: PlayheadClock | null) {
+  if (!svg) return;
+  const beat = clock && clock.beat >= 0 ? clock.beat : null;
+  const voice = clock?.voice ?? null;
+  for (const node of svg.querySelectorAll<SVGRectElement>(".roll-note")) {
+    const part = node.dataset.sound;
+    const t = Number(node.dataset.t);
+    const d = Number(node.dataset.d);
+    const on =
+      beat != null &&
+      voice != null &&
+      (part === "a" || part === "b") &&
+      voiceIncludes(voice, part) &&
+      Number.isFinite(t) &&
+      Number.isFinite(d) &&
+      noteIsSounding({ t, d, p: 0 }, beat);
+    if (on) {
+      if (node.getAttribute("data-on") !== "true") node.setAttribute("data-on", "true");
+    } else if (node.hasAttribute("data-on")) {
+      node.removeAttribute("data-on");
+    }
+  }
 }
 
 function Legend({ swatch, text }: { swatch: "ref" | "hit" | "diff"; text: string }) {
@@ -151,70 +197,46 @@ function Legend({ swatch, text }: { swatch: "ref" | "hit" | "diff"; text: string
 }
 
 /**
- * Plays the transcribed notes with a simple synth, so the evidence can be heard without shipping any recording.
- * Reference on the left speaker, query on the right.
+ * Plays the transcribed notes with a simple synth, so the evidence can be heard without shipping a recording.
+ * Reference on the left, query on the right. The needle and the lit notes follow the audio clock.
  */
 function MelodyPlayer({ segment, bpm, imported }: { segment: Segment; bpm: number; imported: boolean }) {
-  const [playing, setPlaying] = useState<Voice | null>(null);
-  const ctxRef = useRef<AudioContext | null>(null);
-  const timerRef = useRef<number | null>(null);
+  const { session, toggle, stop } = usePlayback();
+  const playing = session?.segmentId === segment.id ? session.voice : null;
+  const melodyKey = `${segment.id}:${imported}:${segment.notesA.length}:${segment.notesB.length}:${segment.notesB[0]?.p ?? 0}:${segment.notesB.at(-1)?.t ?? 0}`;
 
-  useEffect(() => () => stop(), []);
-
-  function stop() {
-    if (timerRef.current) window.clearTimeout(timerRef.current);
-    ctxRef.current?.close();
-    ctxRef.current = null;
-    setPlaying(null);
-  }
+  useEffect(() => {
+    return () => stop();
+  }, [melodyKey, stop]);
 
   function play(voice: Voice) {
-    stop();
-    const ctx = new AudioContext();
-    ctxRef.current = ctx;
-    const beat = 60 / bpm;
-    const start = ctx.currentTime + 0.05;
-    const schedule = (notes: Note[], pan: number, type: OscillatorType) => {
-      const panner = new StereoPannerNode(ctx, { pan });
-      panner.connect(ctx.destination);
-      for (const note of notes) {
-        const osc = new OscillatorNode(ctx, { type, frequency: 440 * 2 ** ((note.p - 69) / 12) });
-        const gain = new GainNode(ctx, { gain: 0 });
-        const t0 = start + note.t * beat;
-        const t1 = t0 + note.d * beat * 0.92;
-        gain.gain.setValueAtTime(0, t0);
-        gain.gain.linearRampToValueAtTime(0.18, t0 + 0.015);
-        gain.gain.exponentialRampToValueAtTime(0.001, t1);
-        osc.connect(gain).connect(panner);
-        osc.start(t0);
-        osc.stop(t1 + 0.02);
-      }
-    };
-    // Sample query notes play back in the reference key, so the ear compares shape. An import keeps its own pitches.
-    const queryAligned = imported
+    const hearB = imported
       ? segment.notesB
       : segment.notesB.map((note) => ({ ...note, p: note.p - segment.transposition }));
-    if (voice !== "b") schedule(segment.notesA, voice === "both" ? -0.7 : 0, "triangle");
-    if (voice !== "a") schedule(queryAligned, voice === "both" ? 0.7 : 0, "sine");
-    const length = Math.max(...[...segment.notesA, ...segment.notesB].map((note) => note.t + note.d)) * beat;
-    setPlaying(voice);
-    timerRef.current = window.setTimeout(stop, (length + 0.3) * 1000);
+    toggle({
+      voice,
+      segmentId: segment.id,
+      bpm,
+      notesA: segment.notesA,
+      notesB: segment.notesB,
+      hearB,
+    });
   }
 
   const button = (voice: Voice, label: string) => (
-    <button
-      type="button"
-      onClick={() => (playing === voice ? stop() : play(voice))}
-      aria-pressed={playing === voice}
-      className="btn btn-sm"
-    >
+    <button type="button" onClick={() => play(voice)} aria-pressed={playing === voice} className="btn btn-sm">
       {playing === voice ? <Pause aria-hidden className="size-3" strokeWidth={1.5} /> : <Play aria-hidden className="size-3" strokeWidth={1.5} />}
       {label}
     </button>
   );
 
+  const announcement = playing === "a" ? "Playing reference" : playing === "b" ? "Playing query" : playing === "both" ? "Playing both" : "";
+
   return (
     <span className="ml-auto inline-flex flex-wrap items-center gap-1.5">
+      <span className="sr-only" aria-live="polite">
+        {announcement}
+      </span>
       {button("a", "Reference")}
       {button("b", "Query")}
       {button("both", "Both")}
