@@ -2,17 +2,19 @@
 
 import clsx from "clsx";
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { DecisionBar } from "@/components/decision-bar";
 import { PlaybackProvider, usePlayback } from "@/components/playback";
 import { Folio } from "@/components/folio";
 import { SegmentDetail } from "@/components/segment-detail";
 import { StateBadge } from "@/components/state-badge";
+import { StudioBar } from "@/components/studio-bar";
 import { WaveformCompare } from "@/components/waveform-compare";
 import { fileTitle } from "@/lib/files";
 import { formatClock, formatDate, formatSpan } from "@/lib/format";
 import { clearIntakePart } from "@/lib/intake";
 import { STATE_HINT, STATUS_LABEL } from "@/lib/states";
+import { isTypingTarget, playRequestFor, wrapIndex, type TrackSide } from "@/lib/studio";
 import type { Case, MatchState, Track } from "@/lib/types";
 import { useIntake } from "@/lib/use-intake";
 import { clipToDuration } from "@/lib/waveform";
@@ -33,7 +35,8 @@ export function CaseReport({ data }: { data: Case }) {
 
 function CaseReportView({ data }: { data: Case }) {
   const [selectedId, setSelectedId] = useState(data.segments[0].id);
-  const { stop } = usePlayback();
+  const [activeTrack, setActiveTrack] = useState<TrackSide>("a");
+  const { session, toggle, stop } = usePlayback();
   const selectedRef = useRef(selectedId);
   const selectSegment = (id: string) => {
     if (id !== selectedRef.current) stop();
@@ -61,9 +64,71 @@ function CaseReportView({ data }: { data: Case }) {
   const strong = data.segments.filter((item) => item.state === "strong").length;
   const fileDuration = local?.audio?.durationSec ?? 0;
   const passagesOnFile = Boolean(local?.audio && data.segments.some((segment) => clipToDuration(segment.b, fileDuration)));
+  const queryNotes = local?.score?.notes;
+  const playing = Boolean(session);
+
+  const playActive = (side: TrackSide) => {
+    toggle(playRequestFor(segment, data.reference.bpm, side, queryNotes));
+  };
+
+  const togglePlay = () => {
+    if (session) {
+      stop();
+      return;
+    }
+    playActive(activeTrack);
+  };
+
+  const selectTrack = (side: TrackSide) => {
+    setActiveTrack(side);
+    if (session && session.voice !== side) playActive(side);
+  };
+
+  const stepSegment = (step: number) => {
+    const next = data.segments[wrapIndex(index, data.segments.length, step)];
+    if (next) selectSegment(next.id);
+  };
+
+  const keysRef = useRef({ togglePlay, stepSegment, selectTrack });
+
+  useEffect(() => {
+    keysRef.current = { togglePlay, stepSegment, selectTrack };
+  });
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
+      if (isTypingTarget(event.target)) return;
+      const key = event.key;
+      if (key === " " || event.code === "Space") {
+        if (event.repeat) return;
+        event.preventDefault();
+        keysRef.current.togglePlay();
+        return;
+      }
+      if (key === "ArrowLeft") {
+        event.preventDefault();
+        keysRef.current.stepSegment(-1);
+        return;
+      }
+      if (key === "ArrowRight") {
+        event.preventDefault();
+        keysRef.current.stepSegment(1);
+        return;
+      }
+      const side = key.length === 1 ? key.toLowerCase() : "";
+      if (side === "a" || side === "b") {
+        if (event.repeat) return;
+        event.preventDefault();
+        keysRef.current.selectTrack(side);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   return (
-    <div>
+    <div className="report-page">
       <div className="shell py-8 sm:py-10">
         <Link href="/" className="text-sm text-muted underline-offset-4 hover:text-foreground hover:underline">
           All cases
@@ -108,6 +173,7 @@ function CaseReportView({ data }: { data: Case }) {
                     selectedId={selectedId}
                     onSelect={selectSegment}
                     queryPeaks={local?.audio?.peaks}
+                    activeTrack={activeTrack}
                   />
                 </div>
               </Folio>
@@ -172,6 +238,7 @@ function CaseReportView({ data }: { data: Case }) {
                   bpm={data.reference.bpm}
                   queryNotes={local?.score?.notes}
                   queryNoteName={local?.score?.name}
+                  onHearTrack={setActiveTrack}
                 />
                 {local?.score ? (
                   <button
@@ -199,8 +266,8 @@ function CaseReportView({ data }: { data: Case }) {
             </dl>
 
             <div className="mt-8 space-y-6">
-              <TrackBlock track={data.reference} side="a" />
-              <TrackBlock track={queryTrack} side="b" />
+              <TrackBlock track={data.reference} side="a" active={activeTrack === "a"} />
+              <TrackBlock track={queryTrack} side="b" active={activeTrack === "b"} />
             </div>
 
             <dl className="mt-8 border-t border-line text-sm">
@@ -212,7 +279,22 @@ function CaseReportView({ data }: { data: Case }) {
         </div>
       </div>
 
-      <DecisionBar initial={data.status} />
+      <div className="report-dock">
+        <DecisionBar initial={data.status} />
+        <StudioBar
+          playing={playing}
+          activeTrack={activeTrack}
+          referenceTitle={data.reference.title}
+          queryTitle={queryTrack.title}
+          segmentIndex={index}
+          segmentCount={data.segments.length}
+          segmentLabel={segment.label}
+          onTogglePlay={togglePlay}
+          onPrevSegment={() => stepSegment(-1)}
+          onNextSegment={() => stepSegment(1)}
+          onSelectTrack={selectTrack}
+        />
+      </div>
     </div>
   );
 }
@@ -226,11 +308,21 @@ function Fact({ label, value, mark = false }: { label: string; value: string; ma
   );
 }
 
-function TrackBlock({ track, side }: { track: Track; side: "a" | "b" }) {
+function TrackBlock({ track, side, active }: { track: Track; side: "a" | "b"; active: boolean }) {
   const local = track.artist === "Local file";
   return (
-    <div className={clsx("border-l pl-3", side === "a" ? "border-foreground" : "border-dashed border-line-strong")}>
-      <p className="font-mono text-[12px] text-muted">{side === "a" ? "Reference" : "Query"}</p>
+    <div
+      className={clsx(
+        "border-l pl-3",
+        side === "a" ? "border-foreground" : "border-dashed border-line-strong",
+        active ? "bg-hover" : "opacity-70",
+      )}
+      aria-current={active ? "true" : undefined}
+    >
+      <p className="font-mono text-[12px] text-muted">
+        {side === "a" ? "A · Reference" : "B · Query"}
+        {active ? " · Active" : ""}
+      </p>
       <p className="mt-1 truncate text-[15px]" title={track.title}>
         {track.title}
       </p>

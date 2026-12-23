@@ -14,7 +14,17 @@ import { usePlayhead, usePlayback, type PlayheadClock, type Voice } from "@/comp
  * With "Remove key shift" on, the query is moved back into the reference key, so matching notes sit on top of each other
  * and the differences stand out (dashed outline).
  */
-export function PianoRoll({ segment, bpm, imported = false }: { segment: Segment; bpm: number; imported?: boolean }) {
+export function PianoRoll({
+  segment,
+  bpm,
+  imported = false,
+  onHearTrack,
+}: {
+  segment: Segment;
+  bpm: number;
+  imported?: boolean;
+  onHearTrack?: (side: "a" | "b") => void;
+}) {
   const [aligned, setAligned] = useState(true);
   const shift = imported ? 0 : aligned ? -segment.transposition : 0;
   const notesB = segment.notesB.map((note) => ({ ...note, p: note.p + shift }));
@@ -149,7 +159,7 @@ export function PianoRoll({ segment, bpm, imported = false }: { segment: Segment
         <Legend swatch="ref" text="Reference" />
         <Legend swatch="hit" text="Query, same note" />
         <Legend swatch="diff" text="Query, different note" />
-        <MelodyPlayer segment={segment} bpm={bpm} imported={imported} />
+        <MelodyPlayer segment={segment} bpm={bpm} imported={imported} onHearTrack={onHearTrack} />
       </div>
     </div>
   );
@@ -200,7 +210,17 @@ function Legend({ swatch, text }: { swatch: "ref" | "hit" | "diff"; text: string
  * Plays the transcribed notes with a simple synth, so the evidence can be heard without shipping a recording.
  * Reference on the left, query on the right. The needle and the lit notes follow the audio clock.
  */
-function MelodyPlayer({ segment, bpm, imported }: { segment: Segment; bpm: number; imported: boolean }) {
+function MelodyPlayer({
+  segment,
+  bpm,
+  imported,
+  onHearTrack,
+}: {
+  segment: Segment;
+  bpm: number;
+  imported: boolean;
+  onHearTrack?: (side: "a" | "b") => void;
+}) {
   const { session, toggle, stop } = usePlayback();
   const playing = session?.segmentId === segment.id ? session.voice : null;
   const melodyKey = `${segment.id}:${imported}:${segment.notesA.length}:${segment.notesB.length}:${segment.notesB[0]?.p ?? 0}:${segment.notesB.at(-1)?.t ?? 0}`;
@@ -221,6 +241,7 @@ function MelodyPlayer({ segment, bpm, imported }: { segment: Segment; bpm: numbe
       notesB: segment.notesB,
       hearB,
     });
+    if (voice === "a" || voice === "b") onHearTrack?.(voice);
   }
 
   const button = (voice: Voice, label: string) => (

@@ -5,6 +5,7 @@ import { Playhead, placePlayhead } from "@/components/playhead";
 import { usePlayhead } from "@/components/playback";
 import { formatClock } from "@/lib/format";
 import { passagePosition } from "@/lib/melody-clock";
+import type { TrackSide } from "@/lib/studio";
 import type { Segment, Track } from "@/lib/types";
 import { WAVE_BARS, clipToDuration, waveformPeaks } from "@/lib/waveform";
 
@@ -29,6 +30,8 @@ type Props = {
    * Amber on it is the sample passage, placed on the file's own clock.
    */
   queryPeaks?: number[];
+  /** Which track A/B has selected. The other row stays visible, just quieter. */
+  activeTrack?: TrackSide;
 };
 
 /**
@@ -36,7 +39,7 @@ type Props = {
  * A bracket marks the passage you are reading. Ribbons are hairlines, so the offset stays measurable.
  * The SVG is decorative; the clickable areas are real buttons laid over it.
  */
-export function WaveformCompare({ reference, query, segments, selectedId, onSelect, queryPeaks }: Props) {
+export function WaveformCompare({ reference, query, segments, selectedId, onSelect, queryPeaks, activeTrack = "a" }: Props) {
   const fromFile = Boolean(queryPeaks && queryPeaks.length > 1);
   const peaksA = useMemo(() => waveformPeaks(reference.seed, WAVE_BARS), [reference.seed]);
   const peaksB = useMemo(
@@ -95,7 +98,7 @@ export function WaveformCompare({ reference, query, segments, selectedId, onSele
             : " The lower waveform is a file decoded in this browser. It ends before the sample passages, so that row has no amber."
           : ""}
       </p>
-      <TrackRowLabel track={reference} side="a" />
+      <TrackRowLabel track={reference} side="a" active={activeTrack === "a"} />
       <div className="relative mt-2">
         <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="block h-[236px] w-full" aria-hidden>
           {segments.map((segment) => {
@@ -108,7 +111,7 @@ export function WaveformCompare({ reference, query, segments, selectedId, onSele
                 width={px(Math.max(xa(segment.a[1]) - xa(segment.a[0]), 1))}
                 height={ROW}
                 fill="var(--mark)"
-                opacity={selected ? 0.16 : 0.07}
+                opacity={(selected ? 0.16 : 0.07) * (activeTrack === "a" ? 1 : 0.38)}
               />
             );
           })}
@@ -122,7 +125,7 @@ export function WaveformCompare({ reference, query, segments, selectedId, onSele
                 width={px(Math.max(xb(segment.b[1]) - xb(segment.b[0]), 1))}
                 height={ROW}
                 fill="var(--mark)"
-                opacity={selected ? 0.16 : 0.07}
+                opacity={(selected ? 0.16 : 0.07) * (activeTrack === "b" ? 1 : 0.38)}
               />
             );
           })}
@@ -150,21 +153,29 @@ export function WaveformCompare({ reference, query, segments, selectedId, onSele
 
           <AxisTicks y={ROW} duration={reference.durationSec} />
           <AxisTicks y={rowB + ROW} duration={query.durationSec} />
-          <Bars peaks={peaksA} y={0} duration={reference.durationSec} hit={(sec) => inRange(sec, "a", segments)} selectedId={selectedId} />
-          <Bars peaks={peaksB} y={rowB} duration={query.durationSec} hit={(sec) => inRange(sec, "b", querySegments)} selectedId={selectedId} />
+          <g opacity={activeTrack === "a" ? 1 : 0.38}>
+            <Bars peaks={peaksA} y={0} duration={reference.durationSec} hit={(sec) => inRange(sec, "a", segments)} selectedId={selectedId} />
+          </g>
+          <g opacity={activeTrack === "b" ? 1 : 0.38}>
+            <Bars peaks={peaksB} y={rowB} duration={query.durationSec} hit={(sec) => inRange(sec, "b", querySegments)} selectedId={selectedId} />
+          </g>
 
-          {segments
-            .filter((segment) => segment.id === selectedId)
-            .map((segment) => (
-              <Bracket key={`bracket-a-${segment.id}`} x1={xa(segment.a[0])} x2={xa(segment.a[1])} y={0} h={ROW} />
-            ))}
-          {querySegments
-            .filter((segment) => segment.id === selectedId)
-            .map((segment) => (
-              <Bracket key={`bracket-b-${segment.id}`} x1={xb(segment.b[0])} x2={xb(segment.b[1])} y={rowB} h={ROW} />
-            ))}
-          <Playhead y1={0} y2={ROW} headRef={headA} />
-          <Playhead y1={rowB} y2={rowB + ROW} headRef={headB} />
+          <g opacity={activeTrack === "a" ? 1 : 0.38}>
+            {segments
+              .filter((segment) => segment.id === selectedId)
+              .map((segment) => (
+                <Bracket key={`bracket-a-${segment.id}`} x1={xa(segment.a[0])} x2={xa(segment.a[1])} y={0} h={ROW} />
+              ))}
+            <Playhead y1={0} y2={ROW} headRef={headA} />
+          </g>
+          <g opacity={activeTrack === "b" ? 1 : 0.38}>
+            {querySegments
+              .filter((segment) => segment.id === selectedId)
+              .map((segment) => (
+                <Bracket key={`bracket-b-${segment.id}`} x1={xb(segment.b[0])} x2={xb(segment.b[1])} y={rowB} h={ROW} />
+              ))}
+            <Playhead y1={rowB} y2={rowB + ROW} headRef={headB} />
+          </g>
         </svg>
 
         <AxisLabels duration={reference.durationSec} top={(ROW / H) * 100} />
@@ -195,7 +206,7 @@ export function WaveformCompare({ reference, query, segments, selectedId, onSele
           />
         ))}
       </div>
-      <TrackRowLabel track={query} side="b" />
+      <TrackRowLabel track={query} side="b" active={activeTrack === "b"} />
       <figcaption className="mt-4 flex flex-wrap gap-x-5 gap-y-2 font-mono text-[12px] text-muted">
         <span className="inline-flex items-center gap-2">
           <span aria-hidden className="inline-block h-3 w-px bg-wave" /> Unmatched
@@ -341,11 +352,20 @@ function SegmentHit({
   );
 }
 
-function TrackRowLabel({ track, side }: { track: Track; side: "a" | "b" }) {
+function TrackRowLabel({ track, side, active }: { track: Track; side: "a" | "b"; active: boolean }) {
   return (
-    <div className={side === "a" ? "flex items-baseline gap-3" : "mt-3 flex items-baseline gap-3"}>
-      <span className="w-16 shrink-0 font-mono text-[12px] text-muted">{side === "a" ? "Reference" : "Query"}</span>
-      <span className="truncate text-sm">{track.title}</span>
+    <div
+      className={
+        side === "a"
+          ? "flex items-baseline gap-3 border-l-2 pl-2"
+          : "mt-3 flex items-baseline gap-3 border-l-2 pl-2"
+      }
+      style={{ borderColor: active ? "var(--ink)" : "transparent" }}
+      aria-current={active ? "true" : undefined}
+    >
+      <span className="shrink-0 font-mono text-[12px] text-muted">{side === "a" ? "A · Reference" : "B · Query"}</span>
+      {active ? <span className="shrink-0 font-mono text-[12px] text-foreground">Active</span> : null}
+      <span className={active ? "truncate text-sm" : "truncate text-sm text-muted"}>{track.title}</span>
       <span className="truncate text-sm text-muted">{track.artist}</span>
     </div>
   );
