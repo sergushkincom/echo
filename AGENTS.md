@@ -8,6 +8,6 @@ Amber (`--mark`) means a match: waveform samples, the passage you are reading, c
 
 The page is dark only. Keep keyboard focus visible and honour `prefers-reduced-motion`.
 
-Hosting is Cloudflare Pages at https://echo-exy.pages.dev. Static export only: `npm run build` writes the site to `out`. The old Vercel URL stays up for now. No server code (no API routes, middleware, server actions, ISR, Pages Functions, or `_worker.js`).
+Hosting is Cloudflare Pages at https://echo.sergushkin.dev. Static export only: `npm run build` writes the site to `out`. No server code (no API routes, middleware, server actions, ISR, Pages Functions, or `_worker.js`).
 
 `npm run lint` and `npm run build` before a change is done.
