@@ -70,7 +70,7 @@ body {
   outline: 2px solid var(--ink);
   outline-offset: 2px;
   scroll-margin-top: 4.5rem;
-  scroll-margin-bottom: 8rem;
+  scroll-margin-bottom: 10rem;
 }
 
 ::placeholder {
@@ -209,11 +209,49 @@ body {
   background: var(--paper);
 }
 
+.studio-bar {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 21;
+  border-top: 1px solid var(--rule);
+  background: var(--paper);
+}
+
+.studio-key {
+  display: inline-flex;
+  min-width: 1.15rem;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--rule-strong);
+  padding: 0 0.28rem;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  line-height: 1.35;
+  color: inherit;
+}
+
+body:has(.report-page) {
+  padding-bottom: 7.5rem;
+}
+
 /* A short bar can sit on the viewport. On a phone the actions stack and would cover the waveform. */
 @media (min-width: 1024px) {
-  .transport {
+  body:has(.report-page) {
+    padding-bottom: 0;
+  }
+
+  .report-dock {
     position: sticky;
     bottom: 0;
+    z-index: 20;
+    background: var(--paper);
+  }
+
+  .transport,
+  .studio-bar {
+    position: static;
   }
 }
 
@@ -282,6 +320,12 @@ body {
 
   .playhead {
     display: none;
+  }
+
+  .studio-bar,
+  .studio-bar * {
+    animation: none !important;
+    transition: none !important;
   }
 
   *,

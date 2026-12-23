@@ -3,6 +3,7 @@ import { StateBadge } from "@/components/state-badge";
 import { formatSemitones, formatSpan, formatTempo } from "@/lib/format";
 import { excerptNotes } from "@/lib/notes";
 import { DIMENSIONS } from "@/lib/states";
+import type { TrackSide } from "@/lib/studio";
 import type { Note, Segment } from "@/lib/types";
 
 export function SegmentDetail({
@@ -12,6 +13,7 @@ export function SegmentDetail({
   bpm,
   queryNotes,
   queryNoteName,
+  onHearTrack,
 }: {
   segment: Segment;
   index: number;
@@ -19,6 +21,7 @@ export function SegmentDetail({
   bpm: number;
   queryNotes?: Note[] | null;
   queryNoteName?: string | null;
+  onHearTrack?: (side: TrackSide) => void;
 }) {
   const excerpt = queryNotes?.length ? excerptNotes(queryNotes) : null;
   const imported = Boolean(excerpt?.notes.length);
@@ -53,7 +56,7 @@ export function SegmentDetail({
               melody is the sample.
             </p>
           ) : null}
-          <PianoRoll segment={roll} bpm={bpm} imported={imported} />
+          <PianoRoll segment={roll} bpm={bpm} imported={imported} onHearTrack={onHearTrack} />
         </div>
         <section aria-labelledby="dims" className="lg:border-l lg:border-line lg:pl-8">
           <h3 id="dims" className="type-subhead">
