@@ -4,7 +4,7 @@ Echo is a concept prototype for a music similarity report. It compares two track
 
 ## Hosting
 
-Cloudflare Pages at https://echo-exy.pages.dev. Static export only. Build command `npm run build`, output directory `out`. The old Vercel URL stays up for now. No server code.
+Cloudflare Pages at https://echo.sergushkin.dev. Static export only. Build command `npm run build`, output directory `out`. No server code.
 
 ## Done
 
