@@ -1,6 +1,6 @@
 # Architecture
 
-## Today (v0.3)
+## Today (v0.4)
 ```
 app/
   page.tsx               Cases list (server component, static)
@@ -18,6 +18,7 @@ components/
 lib/
   types.ts               Domain model (Case, Track, Segment, Note, Evidence)
   mock.ts                Fictional cases, used when nothing has been added
+  align.ts               First engine: imported melody against each reference passage
   waveform.ts            Seeded mock peaks, and the bar count a real file is reduced to
   audio-decode.ts        Web Audio decode → peaks. Samples are dropped after that
   midi.ts, musicxml.ts   Transcription import
@@ -29,19 +30,23 @@ Everything is statically rendered. Client state is the selected segment, the ana
 ## The contract
 `lib/types.ts` is the contract between UI and engine. A `Segment` holds the time range in both tracks, the transposition and tempo ratio, scores per dimension, a named state with a reason, both note sequences, prior art and evidence. Any engine that returns this shape plugs into the existing screens.
 
-## Next (v0.4)
+## The engine (v0.4)
+`lib/align.ts` runs in the browser, only when a MIDI or MusicXML melody was imported.
+
+1. Chords are reduced to their top note.
+2. For every key shift, the whole reference passage is aligned inside the melody. Both ends of the melody are free. Swapped, extra and missing notes cost a little.
+3. The median note-length ratio is the stretch. Rhythm is the share of note-to-note lengths that keep it.
+4. Melody and rhythm together pick the best place and the named state.
+
+Thresholds were set against random tunes of 30 to 600 notes, so an unrelated melody lands on "Low concern". A plain scale run and a passage under seven notes never go higher than that.
+
+## Later
 ```
-Upload ─▶ /api/analyse ─▶ decode + fingerprint ─▶ stem separation ─▶ transcription (notes, chords)
-                                     │                                        │
-                                     └──────────── alignment (transposition- and tempo-invariant)
-                                                              │
-                                                 prior-art lookup (n-gram index over catalogue melodies)
-                                                              │
-                                                   Case JSON (lib/types.ts) ─▶ report
+Audio ─▶ stem separation ─▶ transcription (notes, chords) ─▶ align.ts ─▶ prior-art lookup ─▶ report
 ```
-- v0.3 is the browser half: Web Audio decode, the real waveform, MIDI/MusicXML as a transcription. The verdict is still the sample case.
-- First engine: interval + rhythm sequences, local alignment (Smith–Waterman style), 4-bar windows; matches the data shape used in [arXiv 2601.21260](https://arxiv.org/html/2601.21260).
-- Persistence and review workflow later (case log, comments, audit trail).
+- Reading notes from a recording is what is missing between the uploaded audio and the engine. The hosting is static, so it would have to run in the browser too.
+- Prior-art lookup: an n-gram index over catalogue melodies. Data shape as in [arXiv 2601.21260](https://arxiv.org/html/2601.21260).
+- Persistence and review workflow (case log, comments, audit trail).
 
 ## Quality gates
 `npm run lint`, `npm run build` (includes typecheck). Accessibility: keyboard reachable segment list, `role="meter"` for dimensions, `aria-live` for analysis and decisions, reduced-motion respected.
