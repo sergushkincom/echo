@@ -256,7 +256,7 @@ function CaseReportView({ data }: { data: Case }) {
             </div>
           </div>
 
-          <aside className="mt-12 border-t border-line pt-8 lg:sticky lg:top-[4.5rem] lg:mt-0 lg:max-h-[calc(100dvh-8rem)] lg:overflow-y-auto lg:border-t-0 lg:pt-1">
+          <aside className="mt-12 border-t border-line pt-8 lg:sticky lg:top-4 lg:mt-0 lg:max-h-[calc(100dvh-7.5rem)] lg:overflow-y-auto lg:border-t-0 lg:pt-1">
             <p className="type-section">{data.title}</p>
             <dl className="mt-5 border-t border-line text-sm">
               <Fact label="Opened" value={formatDate(data.createdAt)} />
