@@ -26,6 +26,7 @@
   --font-display: var(--font-display-face), "Iowan Old Style", Georgia, serif;
   --font-sans: var(--font-sans-face), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-mono-face), ui-monospace, "SFMono-Regular", monospace;
+  --site-footer: 2rem;
 }
 
 @theme inline {
@@ -44,6 +45,8 @@
 }
 
 html {
+  height: 100%;
+  overflow: hidden;
   background: var(--paper);
   color: var(--ink);
   -webkit-font-smoothing: antialiased;
@@ -51,6 +54,7 @@ html {
 }
 
 body {
+  overflow: hidden;
   background: var(--paper);
   color: var(--ink);
   font-family: var(--font-sans);
@@ -69,8 +73,8 @@ body {
 :focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 2px;
-  scroll-margin-top: 4.5rem;
-  scroll-margin-bottom: 10rem;
+  scroll-margin-top: 1rem;
+  scroll-margin-bottom: 8rem;
 }
 
 ::placeholder {
@@ -212,7 +216,7 @@ body {
 .studio-bar {
   position: fixed;
   right: 0;
-  bottom: 0;
+  bottom: var(--site-footer);
   left: 0;
   z-index: 21;
   border-top: 1px solid var(--rule);
@@ -232,13 +236,13 @@ body {
   color: inherit;
 }
 
-body:has(.report-page) {
+.report-page {
   padding-bottom: 7.5rem;
 }
 
 /* A short bar can sit on the viewport. On a phone the actions stack and would cover the waveform. */
 @media (min-width: 1024px) {
-  body:has(.report-page) {
+  .report-page {
     padding-bottom: 0;
   }
 

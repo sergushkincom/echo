@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { IBM_Plex_Mono, IBM_Plex_Sans, Instrument_Serif } from "next/font/google";
 import Link from "next/link";
 import { Nav } from "@/components/nav";
+import { SiteFooter } from "@/components/site-footer";
 import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 
@@ -36,15 +37,15 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${sans.variable} ${mono.variable} ${display.variable}`}>
-      <body className="flex min-h-dvh flex-col">
+    <html lang="en" className={`${sans.variable} ${mono.variable} ${display.variable} h-full`}>
+      <body className="flex h-dvh flex-col overflow-hidden">
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:bg-background focus:px-3 focus:py-2"
         >
           Skip to content
         </a>
-        <header className="sticky top-0 z-30 bg-background">
+        <header className="z-30 shrink-0 bg-background">
           <div className="shell flex h-14 items-stretch border-b border-line">
             <Link href="/" className="mr-6 flex items-center gap-2.5" aria-label="Echo, all cases">
               <Logo />
@@ -54,15 +55,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <p className="ml-auto hidden items-center font-mono text-[12px] text-muted sm:flex">Mock data</p>
           </div>
         </header>
-        <main id="main" className="flex-1">
+        <main id="main" className="relative min-h-0 flex-1 overflow-y-auto">
           {children}
         </main>
-        <footer className="border-t border-line">
-          <div className="shell flex flex-col gap-1 py-5 text-[13px] text-muted sm:flex-row sm:justify-between">
-            <span>Echo, a design-engineering concept by Denys Sergushkin.</span>
-            <span>All tracks, people and numbers are fictional. Not affiliated with any collecting society.</span>
-          </div>
-        </footer>
+        <SiteFooter />
       </body>
     </html>
   );
