@@ -222,7 +222,7 @@ export function QueryIntake({
           Transcription
         </h3>
         <p id="score-hint" className="mt-2 max-w-[46ch] text-sm text-muted">
-          Optional. A MIDI or MusicXML excerpt becomes the query melody on the report. It stays in this browser, up to 2 MB.
+          Optional. A MIDI or MusicXML excerpt is compared with the reference melody on the report. It stays in this browser, up to 2 MB.
         </p>
         <DropWell
           label="Transcription"
@@ -299,7 +299,7 @@ function ScoreReady({ score, onClear, onReplace }: { score: LocalScore; onClear:
       </p>
       {names.length ? <p className="mt-2 font-mono text-[13px] tracking-wide">{names.join(" ")}{excerpt.notes.length > names.length ? " …" : ""}</p> : null}
       <p className="mt-2 max-w-[42ch] text-sm text-muted">
-        {excerpt.trimmed ? "The report draws the first 16 beats." : "The report draws the whole excerpt."} The reference melody stays the sample.
+        The report looks for the reference melody anywhere in these notes, in any key.
       </p>
       <button type="button" onClick={onReplace} className="btn mt-3">
         Choose another file

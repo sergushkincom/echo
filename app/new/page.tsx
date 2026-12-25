@@ -197,8 +197,8 @@ export default function NewComparisonPage() {
       <h1 className="type-display">Compare two tracks</h1>
       <p className="mt-4 max-w-[62ch] text-sm leading-relaxed text-muted">
         Pick the registered work and add a track. An audio file is decoded in this browser and drawn as its waveform. A MIDI
-        or MusicXML excerpt can stand in as the melody. The verdict on the report is still the sample for the work you pick,
-        and nothing is uploaded.
+        or MusicXML excerpt is compared with the melody of the work you pick, and the report is about your notes. With audio
+        alone, the verdict is still the sample. Nothing is uploaded.
       </p>
 
       <div className="mt-12 grid gap-12 border-t border-line pt-10 lg:grid-cols-2 lg:gap-0">
@@ -329,13 +329,13 @@ function hint(selectedTrackId: string | null, audio: AudioStatus, score: ScoreSt
   if (!selectedTrackId) return "Pick a reference work and add a track.";
   if (audio.kind === "error") return "Choose another file, or use the sample file.";
   if (audio.kind === "ready" && score.kind === "ready") {
-    return "Waveform and transcription are ready. The steps are a rehearsal, and the verdict is the sample for this work.";
+    return "Waveform and transcription are ready. The report compares the transcription. The steps here are a rehearsal.";
   }
   if (audio.kind === "ready") {
     return "Waveform ready. The steps are a rehearsal, and the verdict is the sample for this work.";
   }
   if (score.kind === "ready") {
-    return "Transcription ready. The waveform stays the sample, and the verdict is the sample for this work.";
+    return "Transcription ready. The report compares its melody and rhythm. The steps here are a rehearsal.";
   }
   if (audio.kind === "demo") return "Sample file. The report keeps the fictional waveform.";
   return "Add a track or a transcription.";

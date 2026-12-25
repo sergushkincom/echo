@@ -1,17 +1,20 @@
 import { PianoRoll } from "@/components/piano-roll";
 import { StateBadge } from "@/components/state-badge";
+import { formatBeats, formatStretch, type MelodyMatch } from "@/lib/align";
 import { formatSemitones, formatSpan, formatTempo } from "@/lib/format";
-import { excerptNotes } from "@/lib/notes";
 import { DIMENSIONS } from "@/lib/states";
 import type { TrackSide } from "@/lib/studio";
-import type { Note, Segment } from "@/lib/types";
+import type { Dimension, Segment } from "@/lib/types";
+
+/** The first engine reads notes, so these are the only dimensions an import has. */
+const MEASURED: Dimension[] = ["melody", "rhythm"];
 
 export function SegmentDetail({
   segment,
   index,
   count,
   bpm,
-  queryNotes,
+  match,
   queryNoteName,
   onHearTrack,
 }: {
@@ -19,13 +22,11 @@ export function SegmentDetail({
   index: number;
   count: number;
   bpm: number;
-  queryNotes?: Note[] | null;
+  /** Set when this segment was computed from an imported melody. */
+  match?: MelodyMatch | null;
   queryNoteName?: string | null;
   onHearTrack?: (side: TrackSide) => void;
 }) {
-  const excerpt = queryNotes?.length ? excerptNotes(queryNotes) : null;
-  const imported = Boolean(excerpt?.notes.length);
-  const roll = imported && excerpt ? { ...segment, notesB: excerpt.notes } : segment;
   return (
     <article aria-labelledby="segment-title" className="mt-8 border-t border-line pt-6">
       <div className="flex flex-wrap items-baseline justify-between gap-3">
@@ -37,9 +38,13 @@ export function SegmentDetail({
 
       <dl className="mt-5 grid gap-px border border-line bg-line sm:grid-cols-4">
         <Fact label="Reference" value={formatSpan(segment.a)} />
-        <Fact label="Query" value={formatSpan(segment.b)} />
+        <Fact label="Query" value={match ? formatBeats(match.beats) : formatSpan(segment.b)} />
         <Fact label="Key" value={formatSemitones(segment.transposition)} />
-        <Fact label="Tempo" value={formatTempo(segment.tempoRatio)} />
+        {match ? (
+          <Fact label="Rhythm" value={formatStretch(match.stretch)} />
+        ) : (
+          <Fact label="Tempo" value={formatTempo(segment.tempoRatio)} />
+        )}
       </dl>
 
       <p className="mt-5 max-w-[62ch] leading-relaxed">
@@ -49,14 +54,12 @@ export function SegmentDetail({
 
       <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1.45fr)_minmax(15rem,0.8fr)] lg:gap-0">
         <div className="lg:pr-8">
-          {imported && queryNoteName ? (
+          {match && queryNoteName ? (
             <p className="mb-4 max-w-[62ch] text-sm text-muted">
-              Query melody from {queryNoteName}, read in this browser.
-              {excerpt?.trimmed ? " The roll shows the first 16 beats." : " The roll shows the whole excerpt."} The reference
-              melody is the sample.
+              Query melody from {queryNoteName}, compared in this browser. The roll shows the place that lines up best.
             </p>
           ) : null}
-          <PianoRoll segment={roll} bpm={bpm} imported={imported} onHearTrack={onHearTrack} />
+          <PianoRoll segment={segment} bpm={bpm} hits={match?.hits} onHearTrack={onHearTrack} />
         </div>
         <section aria-labelledby="dims" className="lg:border-l lg:border-line lg:pl-8">
           <h3 id="dims" className="type-subhead">
@@ -66,6 +69,14 @@ export function SegmentDetail({
             {DIMENSIONS.map((dimension) => {
               const value = segment.scores[dimension.id];
               const matched = value >= 0.65;
+              if (match && !MEASURED.includes(dimension.id)) {
+                return (
+                  <li key={dimension.id} className="flex items-baseline justify-between gap-3 text-sm text-muted">
+                    <span title={dimension.hint}>{dimension.label}</span>
+                    <span className="text-[13px]">not measured</span>
+                  </li>
+                );
+              }
               return (
                 <li key={dimension.id}>
                   <div className="flex items-baseline justify-between gap-3 text-sm">
@@ -101,6 +112,11 @@ export function SegmentDetail({
             <span className="text-muted">earlier works with this material</span>
           </p>
           <p className="mt-2 text-sm leading-relaxed text-muted">{segment.priorArt.note}</p>
+          {match ? (
+            <p className="mt-2 text-sm leading-relaxed text-muted">
+              This is the sample catalogue on the reference line. The imported melody was not looked up.
+            </p>
+          ) : null}
           {segment.priorArt.examples.length > 0 && (
             <ul className="mt-3 border-t border-line">
               {segment.priorArt.examples.map((example) => (
