@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- Two waveforms that meet in the middle: the match, in Echo's one amber. -->
+  <rect width="32" height="32" rx="7" fill="#121314"/>
+  <g fill="none" stroke-linecap="round" stroke-width="2.4">
+    <path stroke="#8b8f96" d="M6 12v8M10 9v14M14 13v6"/>
+    <path stroke="#e2b15a" d="M18 13v6M22 9v14M26 12v8"/>
+  </g>
+</svg>
