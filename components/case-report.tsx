@@ -315,7 +315,7 @@ function TrackBlock({ track, side, active }: { track: Track; side: "a" | "b"; ac
       className={clsx(
         "border-l pl-3",
         side === "a" ? "border-foreground" : "border-dashed border-line-strong",
-        active ? "bg-hover" : "opacity-70",
+        active ? "bg-hover" : "opacity-85",
       )}
       aria-current={active ? "true" : undefined}
     >

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
+  title: "New comparison · Echo",
   alternates: { canonical: "/new" },
   openGraph: { url: "/new" },
 };
