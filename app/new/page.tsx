@@ -216,15 +216,14 @@ export default function NewComparisonPage() {
                 className="field pl-6"
               />
             </label>
-            <ul className="mt-2" role="listbox" aria-label="Catalogue results">
+            <ul className="mt-2" aria-label="Catalogue results">
               {results.map((track) => {
                 const selected = selectedTrackId === track.id;
                 return (
                   <li key={track.id} className="border-b border-line">
                     <button
                       type="button"
-                      role="option"
-                      aria-selected={selected}
+                      aria-pressed={selected}
                       onClick={() => pickReference(track.id)}
                       className={clsx(
                         "flex w-full items-center gap-3 py-2.5 text-left text-sm transition-colors duration-150 ease-out hover:bg-hover",
@@ -243,8 +242,10 @@ export default function NewComparisonPage() {
                   </li>
                 );
               })}
-              {!results.length && <li className="px-0 py-3 text-sm text-muted">No work matches “{query}”.</li>}
             </ul>
+            <p role="status" className={clsx("text-sm text-muted", !results.length && "py-3")}>
+              {!results.length && `No work matches “${query}”.`}
+            </p>
           </Folio>
         </section>
 
