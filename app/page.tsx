@@ -4,6 +4,7 @@ import { Folio } from "@/components/folio";
 import { StateBadge } from "@/components/state-badge";
 import { formatDate } from "@/lib/format";
 import { CASES } from "@/lib/mock";
+import { caseQueue } from "@/lib/queue";
 import { STATUS_LABEL } from "@/lib/states";
 
 export const metadata: Metadata = {
@@ -12,8 +13,9 @@ export const metadata: Metadata = {
 };
 
 export default function CasesPage() {
-  const open = CASES.filter((item) => item.status === "open");
-  const closed = CASES.filter((item) => item.status !== "open");
+  const queue = caseQueue();
+  const open = queue.filter((item) => item.status === "open");
+  const closed = queue.filter((item) => item.status !== "open");
 
   return (
     <div className="shell py-10 sm:py-14">

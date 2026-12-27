@@ -13,6 +13,7 @@ import { WaveformCompare } from "@/components/waveform-compare";
 import { fileTitle } from "@/lib/files";
 import { formatClock, formatDate, formatSpan } from "@/lib/format";
 import { clearIntakePart } from "@/lib/intake";
+import { neighborCases } from "@/lib/queue";
 import { STATE_HINT, STATUS_LABEL } from "@/lib/states";
 import { isTypingTarget, playRequestFor, wrapIndex, type TrackSide } from "@/lib/studio";
 import type { Case, MatchState, Track } from "@/lib/types";
@@ -66,6 +67,7 @@ function CaseReportView({ data }: { data: Case }) {
   const passagesOnFile = Boolean(local?.audio && data.segments.some((segment) => clipToDuration(segment.b, fileDuration)));
   const queryNotes = local?.score?.notes;
   const playing = Boolean(session);
+  const { previous, next } = neighborCases(data.id);
 
   const playActive = (side: TrackSide) => {
     toggle(playRequestFor(segment, data.reference.bpm, side, queryNotes));
@@ -130,9 +132,33 @@ function CaseReportView({ data }: { data: Case }) {
   return (
     <div className="report-page">
       <div className="shell py-8 sm:py-10">
-        <Link href="/" className="text-sm text-muted underline-offset-4 hover:text-foreground hover:underline">
-          All cases
-        </Link>
+        <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+          <Link href="/" className="text-sm text-muted underline-offset-4 hover:text-foreground hover:underline">
+            All cases
+          </Link>
+          <nav aria-label="Case queue" className="flex flex-wrap items-baseline gap-x-5 gap-y-2 text-sm">
+            {previous ? (
+              <Link
+                href={`/cases/${previous.id}`}
+                rel="prev"
+                aria-label={`Previous case: ${previous.title}`}
+                className="text-muted underline-offset-4 hover:text-foreground hover:underline"
+              >
+                Previous case
+              </Link>
+            ) : null}
+            {next ? (
+              <Link
+                href={`/cases/${next.id}`}
+                rel="next"
+                aria-label={`Next case: ${next.title}`}
+                className="text-muted underline-offset-4 hover:text-foreground hover:underline"
+              >
+                Next case
+              </Link>
+            ) : null}
+          </nav>
+        </div>
 
         <div className="mt-8 lg:grid lg:grid-cols-[minmax(0,1fr)_17.5rem] lg:items-start lg:gap-x-12">
           <div className="min-w-0">
