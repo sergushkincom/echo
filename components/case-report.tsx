@@ -102,6 +102,7 @@ function CaseReportView({ data }: { data: Case }) {
       const key = event.key;
       if (key === " " || event.code === "Space") {
         if (event.repeat) return;
+        if (event.target instanceof HTMLElement && event.target.closest("button, a, input, select, textarea")) return;
         event.preventDefault();
         keysRef.current.togglePlay();
         return;
