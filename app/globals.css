@@ -316,6 +316,10 @@ body {
   stroke-dasharray: none;
 }
 
+.roll-trail {
+  pointer-events: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .step-fill {
     animation: none;
