@@ -15,6 +15,8 @@ components/
   piano-roll.tsx         Note-by-note overlay + Web Audio melody player
   decision-bar.tsx       Decide → preview effect → confirm → undo
   state-badge.tsx        Named state = icon + word (amber only for a strong match)
+  case-lists.tsx         Cases list; hover preview on a fine pointer
+  case-preview.tsx       Cursor-following card: vinyl and two melody lines
 lib/
   types.ts               Domain model (Case, Track, Segment, Note, Evidence)
   mock.ts                Fictional cases, used when nothing has been added
