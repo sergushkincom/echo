@@ -296,6 +296,55 @@ body {
 }
 
 /*
+ * Case hover card. Hairline and field, same as the rest of the page:
+ * no shadow, no blur. Amber is only the matching notes.
+ */
+.case-preview {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 40;
+  width: min(24.5rem, calc(100vw - 1.5rem));
+  pointer-events: none;
+  overflow: hidden;
+  border: 1px solid var(--rule-strong);
+  background: var(--field);
+  color: var(--ink);
+  opacity: 0;
+  visibility: hidden;
+}
+
+.case-preview[data-on="true"] {
+  opacity: 1;
+  visibility: visible;
+}
+
+.case-preview-inner {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.85rem 1.05rem 0.9rem 0.8rem;
+}
+
+.case-preview-vinyl {
+  width: 8.15rem;
+  height: 8.15rem;
+  flex-shrink: 0;
+}
+
+.vinyl-spin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: vinyl-spin 8s linear infinite;
+}
+
+@keyframes vinyl-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/*
  * A lit note is the clock, not a fade. The synth attack is 15ms;
  * a colour tween would leave the eye behind the sound.
  */
@@ -320,6 +369,14 @@ body {
   .step-fill {
     animation: none;
     transform: none;
+  }
+
+  .vinyl-spin {
+    animation: none;
+  }
+
+  .case-preview {
+    transition: none;
   }
 
   .playhead {
