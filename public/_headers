@@ -1,0 +1,4 @@
+# Next writes the Open Graph route as a file with no extension.
+# Crawlers need an image type, and static hosting does not keep the route's contentType.
+/opengraph-image
+  Content-Type: image/png
