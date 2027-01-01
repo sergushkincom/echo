@@ -47,3 +47,5 @@ jobs:
             echo "app/cases/[id]/page.tsx must keep dynamicParams = false"
             exit 1
           fi
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
