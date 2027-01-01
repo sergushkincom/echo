@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 
 /**
- * Link preview for the whole site (every route inherits it).
+ * Link preview for the whole site. Pages with their own `openGraph` name it through `shareTags` in `lib/site.ts`.
  * `next/og` cannot read CSS variables, so the colours are copied from
  * `app/globals.css` (--paper, --ink, --muted, --mark, --wave).
  */

@@ -17,8 +17,14 @@ export function formatSpan([start, end]: [number, number]): string {
   return `${formatClock(start)}–${formatClock(end)}`;
 }
 
+/** UTC, so the prebuilt page and the browser show the same day in every time zone. */
 export function formatDate(iso: string): string {
-  return new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric" }).format(new Date(iso));
+  return new Intl.DateTimeFormat("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(iso));
 }
 
 export function formatSemitones(semis: number): string {
