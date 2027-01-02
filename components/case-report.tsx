@@ -2,7 +2,7 @@
 
 import clsx from "clsx";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { DecisionBar } from "@/components/decision-bar";
 import { PlaybackProvider, usePlayback } from "@/components/playback";
 import { Folio } from "@/components/folio";
@@ -10,6 +10,7 @@ import { SegmentDetail } from "@/components/segment-detail";
 import { StateBadge } from "@/components/state-badge";
 import { StudioBar } from "@/components/studio-bar";
 import { WaveformCompare } from "@/components/waveform-compare";
+import { compareMelody, formatBeats, verdictFor } from "@/lib/align";
 import { fileTitle } from "@/lib/files";
 import { formatClock, formatDate, formatSpan } from "@/lib/format";
 import { clearIntakePart } from "@/lib/intake";
@@ -57,18 +58,24 @@ function CaseReportView({ data }: { data: Case }) {
         signal: undefined,
       }
     : data.query;
-  const index = data.segments.findIndex((segment) => segment.id === selectedId);
-  const segment = data.segments[index];
+  const score = local?.score ?? null;
+  const matches = useMemo(() => (score ? compareMelody(data.segments, score.notes) : null), [data.segments, score]);
+  /** With an imported melody the report is about that melody. Without one it is the sample case. */
+  const segments = matches ? matches.map((match) => match.segment) : data.segments;
+  const verdict = matches ? verdictFor(matches) : { ...data.verdict, hint: STATE_HINT[data.verdict.state] };
+  const queryTitle = matches && score ? fileTitle(score.name) : queryTrack.title;
+  const index = segments.findIndex((segment) => segment.id === selectedId);
+  const segment = segments[index];
+  const querySpan = (i: number) => (matches ? formatBeats(matches[i].beats) : formatSpan(segments[i].b));
   const matchedSec = data.segments.reduce((sum, item) => sum + (item.b[1] - item.b[0]), 0);
   const coverage = Math.round((matchedSec / data.query.durationSec) * 100);
-  const strong = data.segments.filter((item) => item.state === "strong").length;
+  const strong = segments.filter((item) => item.state === "strong").length;
   const fileDuration = local?.audio?.durationSec ?? 0;
   const passagesOnFile = Boolean(local?.audio && data.segments.some((segment) => clipToDuration(segment.b, fileDuration)));
-  const queryNotes = local?.score?.notes;
   const playing = Boolean(session);
 
   const playActive = (side: TrackSide) => {
-    toggle(playRequestFor(segment, data.reference.bpm, side, queryNotes));
+    toggle(playRequestFor(segment, data.reference.bpm, side));
   };
 
   const togglePlay = () => {
@@ -136,12 +143,12 @@ function CaseReportView({ data }: { data: Case }) {
 
         <div className="mt-8 lg:grid lg:grid-cols-[minmax(0,1fr)_17.5rem] lg:items-start lg:gap-x-12">
           <div className="min-w-0">
-            <Folio n="01" titleAs="h1" title={data.verdict.headline}>
+            <Folio n="01" titleAs="h1" title={verdict.headline}>
               <div className="mt-5 flex flex-wrap items-baseline gap-x-4 gap-y-2">
-                <StateBadge state={data.verdict.state} size="md" />
-                <p className="max-w-[48ch] text-sm leading-relaxed text-muted">{STATE_HINT[data.verdict.state]}</p>
+                <StateBadge state={verdict.state} size="md" />
+                <p className="max-w-[48ch] text-sm leading-relaxed text-muted">{verdict.hint}</p>
               </div>
-              <p className="mt-4 max-w-[62ch] leading-relaxed">{data.verdict.reason}</p>
+              <p className="mt-4 max-w-[62ch] leading-relaxed">{verdict.reason}</p>
             </Folio>
 
             <div className="mt-14 border-t border-line pt-10">
@@ -149,7 +156,9 @@ function CaseReportView({ data }: { data: Case }) {
                 {local?.audio ? (
                   <div className="mt-3 flex flex-wrap items-baseline gap-x-4 gap-y-2">
                     <p className="max-w-[62ch] text-sm text-muted">
-                      {passagesOnFile
+                      {matches
+                        ? `The lower waveform is ${local.audio.name}, decoded in this browser. The verdict is about the melody, not this recording.`
+                        : passagesOnFile
                         ? `The lower waveform is ${local.audio.name}, decoded in this browser. Amber marks the sample passages on its clock.`
                         : `The lower waveform is ${local.audio.name}, decoded in this browser. It ends before the sample passages, so that row has no amber.`}
                     </p>
@@ -165,11 +174,17 @@ function CaseReportView({ data }: { data: Case }) {
                     </button>
                   </div>
                 ) : null}
+                {matches && !local?.audio ? (
+                  <p className="mt-3 max-w-[62ch] text-sm text-muted">
+                    The lower waveform is still the sample track. The imported melody has notes and no recording.
+                  </p>
+                ) : null}
                 <div className="mt-6">
                   <WaveformCompare
                     reference={data.reference}
                     query={queryTrack}
-                    segments={data.segments}
+                    segments={segments}
+                    melodyOnly={Boolean(matches)}
                     selectedId={selectedId}
                     onSelect={selectSegment}
                     queryPeaks={local?.audio?.peaks}
@@ -193,7 +208,7 @@ function CaseReportView({ data }: { data: Case }) {
                     <span className="text-right">State</span>
                   </div>
                   <ul className="border-line md:border-b-0">
-                    {data.segments.map((item, i) => {
+                    {segments.map((item, i) => {
                       const selected = item.id === selectedId;
                       return (
                         <li key={item.id} className="border-b border-line">
@@ -213,14 +228,14 @@ function CaseReportView({ data }: { data: Case }) {
                               <span className="block text-sm">{item.label}</span>
                               <span className="mt-1 flex gap-3 font-mono text-[13px] tabular-nums text-muted md:hidden">
                                 <span>{formatSpan(item.a)}</span>
-                                <span>{formatSpan(item.b)}</span>
+                                <span>{querySpan(i)}</span>
                               </span>
                               <span className={clsx("mt-1 block text-sm md:hidden", STATE_WORD[item.state])}>
                                 {item.state === "strong" ? "Strong match" : item.state === "review" ? "Needs expert review" : "Low concern"}
                               </span>
                             </span>
                             <span className="hidden font-mono text-[13px] tabular-nums text-muted md:block">{formatSpan(item.a)}</span>
-                            <span className="hidden font-mono text-[13px] tabular-nums text-muted md:block">{formatSpan(item.b)}</span>
+                            <span className="hidden font-mono text-[13px] tabular-nums text-muted md:block">{querySpan(i)}</span>
                             <span className={clsx("hidden text-right text-sm md:block", STATE_WORD[item.state])}>
                               {item.state === "strong" ? "Strong match" : item.state === "review" ? "Needs expert review" : "Low concern"}
                             </span>
@@ -236,8 +251,8 @@ function CaseReportView({ data }: { data: Case }) {
                   index={index}
                   count={data.segments.length}
                   bpm={data.reference.bpm}
-                  queryNotes={local?.score?.notes}
-                  queryNoteName={local?.score?.name}
+                  match={matches?.[index]}
+                  queryNoteName={score?.name}
                   onHearTrack={setActiveTrack}
                 />
                 {local?.score ? (
@@ -267,12 +282,20 @@ function CaseReportView({ data }: { data: Case }) {
 
             <div className="mt-8 space-y-6">
               <TrackBlock track={data.reference} side="a" active={activeTrack === "a"} />
-              <TrackBlock track={queryTrack} side="b" active={activeTrack === "b"} />
+              {matches && score ? (
+                <MelodyBlock title={queryTitle} noteCount={score.noteCount} active={activeTrack === "b"} />
+              ) : (
+                <TrackBlock track={queryTrack} side="b" active={activeTrack === "b"} />
+              )}
             </div>
 
             <dl className="mt-8 border-t border-line text-sm">
               <Fact label="Segments" value={String(data.segments.length)} />
-              <Fact label={local?.audio ? "Sample matched" : "Query matched"} value={`${coverage}%`} />
+              {matches ? (
+                <Fact label="Compared" value="Melody, rhythm" />
+              ) : (
+                <Fact label={local?.audio ? "Sample matched" : "Query matched"} value={`${coverage}%`} />
+              )}
               <Fact label="Strong" value={String(strong)} mark={strong > 0} />
             </dl>
           </aside>
@@ -285,7 +308,7 @@ function CaseReportView({ data }: { data: Case }) {
           playing={playing}
           activeTrack={activeTrack}
           referenceTitle={data.reference.title}
-          queryTitle={queryTrack.title}
+          queryTitle={queryTitle}
           segmentIndex={index}
           segmentCount={data.segments.length}
           segmentLabel={segment.label}
@@ -304,6 +327,26 @@ function Fact({ label, value, mark = false }: { label: string; value: string; ma
     <div className="flex items-baseline justify-between gap-4 border-b border-line py-2">
       <dt className="text-muted">{label}</dt>
       <dd className={clsx("text-right font-mono text-[13px] tabular-nums", mark ? "text-mark" : "text-foreground")}>{value}</dd>
+    </div>
+  );
+}
+
+function MelodyBlock({ title, noteCount, active }: { title: string; noteCount: number; active: boolean }) {
+  return (
+    <div
+      className={clsx("border-l border-dashed border-line-strong pl-3", active ? "bg-hover" : "opacity-70")}
+      aria-current={active ? "true" : undefined}
+    >
+      <p className="font-mono text-[12px] text-muted">
+        B · Query
+        {active ? " · Active" : ""}
+      </p>
+      <p className="mt-1 truncate text-[15px]" title={title}>
+        {title}
+      </p>
+      <p className="text-sm text-muted">Imported melody</p>
+      <p className="mt-2 font-mono text-[13px] tabular-nums text-muted">{noteCount} notes</p>
+      <p className="mt-1 text-[13px] text-muted">Read in this browser</p>
     </div>
   );
 }

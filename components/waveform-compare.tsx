@@ -30,6 +30,11 @@ type Props = {
    * Amber on it is the sample passage, placed on the file's own clock.
    */
   queryPeaks?: number[];
+  /**
+   * The passages were found in an imported melody. They have beats and no place on a recording,
+   * so the query row carries no amber, and the reference row marks only what matched.
+   */
+  melodyOnly?: boolean;
   /** Which track A/B has selected. The other row stays visible, just quieter. */
   activeTrack?: TrackSide;
 };
@@ -39,7 +44,7 @@ type Props = {
  * A bracket marks the passage you are reading. Ribbons are hairlines, so the offset stays measurable.
  * The SVG is decorative; the clickable areas are real buttons laid over it.
  */
-export function WaveformCompare({ reference, query, segments, selectedId, onSelect, queryPeaks, activeTrack = "a" }: Props) {
+export function WaveformCompare({ reference, query, segments, selectedId, onSelect, queryPeaks, melodyOnly = false, activeTrack = "a" }: Props) {
   const fromFile = Boolean(queryPeaks && queryPeaks.length > 1);
   const peaksA = useMemo(() => waveformPeaks(reference.seed, WAVE_BARS), [reference.seed]);
   const peaksB = useMemo(
@@ -47,6 +52,7 @@ export function WaveformCompare({ reference, query, segments, selectedId, onSele
     [query.seed, queryPeaks],
   );
   const querySegments = useMemo(() => {
+    if (melodyOnly) return [];
     if (!fromFile) return segments;
     const placed: Segment[] = [];
     for (const segment of segments) {
@@ -54,7 +60,8 @@ export function WaveformCompare({ reference, query, segments, selectedId, onSele
       if (span) placed.push({ ...segment, b: span });
     }
     return placed;
-  }, [fromFile, query.durationSec, segments]);
+  }, [fromFile, melodyOnly, query.durationSec, segments]);
+  const markedA = useMemo(() => (melodyOnly ? segments.filter((segment) => segment.state !== "low") : segments), [melodyOnly, segments]);
 
   const xa = (sec: number) => (reference.durationSec > 0 ? (sec / reference.durationSec) * W : 0);
   const xb = (sec: number) => (query.durationSec > 0 ? (sec / query.durationSec) * W : 0);
@@ -92,7 +99,9 @@ export function WaveformCompare({ reference, query, segments, selectedId, onSele
       <p className="sr-only">
         Waveform of {reference.title} above {query.title}. Amber marks a matched passage. Choose a passage from the list
         below.
-        {fromFile
+        {melodyOnly
+          ? " The passages come from an imported melody, so the lower waveform has no amber."
+          : fromFile
           ? querySegments.length
             ? " The lower waveform is a file decoded in this browser. Amber on it marks the sample passages at those times."
             : " The lower waveform is a file decoded in this browser. It ends before the sample passages, so that row has no amber."
@@ -101,7 +110,7 @@ export function WaveformCompare({ reference, query, segments, selectedId, onSele
       <TrackRowLabel track={reference} side="a" active={activeTrack === "a"} />
       <div className="relative mt-2">
         <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="block h-[236px] w-full" aria-hidden>
-          {segments.map((segment) => {
+          {markedA.map((segment) => {
             const selected = segment.id === selectedId;
             return (
               <rect
@@ -154,7 +163,7 @@ export function WaveformCompare({ reference, query, segments, selectedId, onSele
           <AxisTicks y={ROW} duration={reference.durationSec} />
           <AxisTicks y={rowB + ROW} duration={query.durationSec} />
           <g opacity={activeTrack === "a" ? 1 : 0.38}>
-            <Bars peaks={peaksA} y={0} duration={reference.durationSec} hit={(sec) => inRange(sec, "a", segments)} selectedId={selectedId} />
+            <Bars peaks={peaksA} y={0} duration={reference.durationSec} hit={(sec) => inRange(sec, "a", markedA)} selectedId={selectedId} />
           </g>
           <g opacity={activeTrack === "b" ? 1 : 0.38}>
             <Bars peaks={peaksB} y={rowB} duration={query.durationSec} hit={(sec) => inRange(sec, "b", querySegments)} selectedId={selectedId} />
@@ -218,7 +227,9 @@ export function WaveformCompare({ reference, query, segments, selectedId, onSele
           <span aria-hidden className="inline-block h-2.5 w-3 border border-mark" /> Selected
         </span>
         <span>Reference above, query below. Each track keeps its own clock.</span>
-        {fromFile ? (
+        {melodyOnly ? (
+          <span>The melody has no recording, so the lower waveform has no amber.</span>
+        ) : fromFile ? (
           <span>
             {querySegments.length
               ? "The lower picture is your file. Amber on it marks the sample passages, on your file's clock."

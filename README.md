@@ -12,7 +12,7 @@ Echo is a concept prototype for music similarity cases: compare a registered wor
 
 **Why "Echo".** In the Greek myth, Echo is the nymph who can only repeat the words of others. A track that only repeats someone else's melody is what this tool listens for, and the report shows exactly which part came back.
 
-> v0.3 decodes an audio file in the browser and draws its waveform. A MIDI or MusicXML excerpt can be imported as the melody. The verdicts are still the fictional sample cases. Nothing is uploaded. Not affiliated with any collecting society.
+> v0.4 compares an imported MIDI or MusicXML melody with the reference work in the browser, and the report is about those notes. An audio file is decoded and drawn, but with audio alone the verdict is still the fictional sample. Nothing is uploaded. Not affiliated with any collecting society.
 
 ## The problem
 
@@ -30,7 +30,7 @@ Fingerprinting and content ID (Audible Magic, BMAT, ACRCloud, Pex, YouTube Conte
 ## Core flow
 
 1. **Cases** — open and closed cases, each with a named verdict and a one-line headline.
-2. **New comparison** — pick the reference work from the catalogue, add a track (decoded in the browser) or a MIDI/MusicXML transcription, watch five analysis steps (simulated).
+2. **New comparison** — pick the reference work from the catalogue, add a track (decoded in the browser) or a MIDI/MusicXML transcription (compared in the browser), watch five analysis steps (simulated).
 3. **Report** — the verdict in words, both tracks, two linked waveforms, matched segments, and per segment: the melody note by note, the match per dimension, prior art and evidence. Play the reference, the query, or both (synthesised from the transcription, panned left/right).
 4. **Decision** — send to a musicologist, close as common material, or dismiss. Each action shows its effect first and can be undone.
 
@@ -66,8 +66,8 @@ npm run lint
 
 - **v0.1 — Design freeze.** Core flow on mock data: cases, new comparison, report, decision.
 - **v0.2 — Echo.** Renamed from Symphony. The report is a dark studio page: serif verdict, mono clocks, one amber for matches.
-- **v0.3 — Real input (this release).** Decode an uploaded file in the browser (Web Audio) and draw its real waveform. Import a MIDI or MusicXML excerpt as the query transcription. With no file, the sample cases are unchanged. Nothing is uploaded.
-- **v0.4 — First engine.** Server route that aligns two melodies (interval and rhythm sequences, transposition-invariant) and returns segments in the same shape as `lib/types.ts`.
+- **v0.3 — Real input.** Decode an uploaded file in the browser (Web Audio) and draw its real waveform. Import a MIDI or MusicXML excerpt as the query transcription. With no file, the sample cases are unchanged. Nothing is uploaded.
+- **v0.4 — First engine (this release).** Aligns an imported melody with each reference passage in the browser, in any key and at any speed, and returns segments in the same shape as `lib/types.ts`. It measures melody and rhythm. Harmony, lyrics and sound read "not measured", and prior art is still the sample.
 - **v0.5 — Evidence pack.** Export a case as PDF: verdict, segments, notation, prior art, decision log.
 - **v0.6 — Review workflow.** Assign, comment, audit trail; musicologist view with notation instead of piano roll.
 - Later: lyrics alignment, stem separation, provenance signals from third-party detectors, German UI.
