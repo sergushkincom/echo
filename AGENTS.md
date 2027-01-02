@@ -10,4 +10,4 @@ The page is dark only. Keep keyboard focus visible and honour `prefers-reduced-m
 
 Hosting is Cloudflare Pages at https://echo.sergushkin.dev. Static export only: `npm run build` writes the site to `out`. No server code (no API routes, middleware, server actions, ISR, Pages Functions, or `_worker.js`).
 
-`npm run lint` and `npm run build` before a change is done.
+`npm run lint`, `npm run build` and `npm run test:e2e` (accessibility, needs the build) before a change is done.
